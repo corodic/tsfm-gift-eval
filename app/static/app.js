@@ -491,7 +491,6 @@ const STAGES = [
     rows: [
       ["Bins→Bins", "model-4", "model-7"],
       ["Synth 10 % v2", "model-4", "model-11"],
-      ["Temp 0.25", "model-4", "model-13"],
       ["Robust scaling", "model-4", "model-17"],
       ["p16, no RoPE", "model-4", "model-14"],
       ["Causal decoder", "model-4", "model-15"],
@@ -510,7 +509,7 @@ const STAGES = [
     ],
   },
   {
-    title: "Full Stack (8k)",
+    title: "Patch→Q + RoPE + Freq + Conv + Calendar, some other ideas",
     versus: ["model-29", "model-30"],
     rows: [
       ["ctx 4096", "model-29", "model-31"],
