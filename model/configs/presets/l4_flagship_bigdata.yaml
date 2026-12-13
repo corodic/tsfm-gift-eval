@@ -1,0 +1,41 @@
+# 39.5M flagship on 1.45B points (data/gep_big) + random context cropping (25%, 32..2048) + front-weighted loss (0.5).
+name: l4_flagship_bigdata
+data: data/gep_big
+synth: ''
+out: runs
+steps: 55000
+batch_size: 256
+lr: 0.0005
+warmup: 1500
+weight_decay: 0.05
+eval_every: 2500
+val_batches: 40
+seed: 0
+workers: 6
+amp: true
+synth_steps: 0
+model:
+  backbone: encoder_future
+  input: patch
+  output: quantile
+  context: 2048
+  horizon: 512
+  patch: 16
+  pos_emb: rope
+  conv_channels: 0
+  use_freq_emb: true
+  freq_interpolate: true
+  use_calendar_emb: true
+  calendar_min_year: 1850
+  d_model: 512
+  n_layers: 12
+  n_heads: 8
+  d_ff: 2048
+  horizon_weight: 0.5
+  relative_floor: true
+window:
+  mixup_prob: 0.2
+  synth_prob: 0.0
+  ts_root: data/gep_big_ts
+  crop_prob: 0.25
+  crop_min: 32

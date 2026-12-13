@@ -1,0 +1,42 @@
+{
+  "name": "M22 · Patch→Q + RoPE + Conv",
+  "description": "Run p2_conv1d of Phase 2. Exp 1: a Conv1d stem (2 -> 16 -> 2 channels, kernel 7) before the patch embedding. 8,000 steps, best validation CRPS 0.5573.",
+  "context_length": 1024,
+  "patch_length": 32,
+  "d_model": 256,
+  "max_horizon": 256,
+  "blocks": [
+    {
+      "type": "scaler",
+      "method": "standard"
+    },
+    {
+      "type": "patch_embed",
+      "observed_mask": true,
+      "hidden": 1024,
+      "conv_channels": 2,
+      "conv_kernel": 7
+    },
+    {
+      "type": "future_tokens"
+    },
+    {
+      "type": "transformer",
+      "layers": 6,
+      "heads": 4,
+      "d_ff": 1024,
+      "ffn": "gelu",
+      "causal": false,
+      "norm": "pre",
+      "norm_type": "rmsnorm",
+      "rope": true
+    },
+    {
+      "type": "step_head",
+      "output": "quantile",
+      "step_dim": 64,
+      "bins": 512,
+      "steps_per_token": 0
+    }
+  ]
+}

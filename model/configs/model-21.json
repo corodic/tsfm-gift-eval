@@ -1,0 +1,40 @@
+{
+  "name": "M21 · Patch→Q + RoPE",
+  "description": "Run p2_rope of Phase 2. Phase 2 reference: the anchor (Model 4, patch_quantile_nosynth) with RoPE. Each core 8,000 steps, best validation CRPS 0.5558.",
+  "context_length": 1024,
+  "patch_length": 32,
+  "d_model": 256,
+  "max_horizon": 256,
+  "blocks": [
+    {
+      "type": "scaler",
+      "method": "standard"
+    },
+    {
+      "type": "patch_embed",
+      "observed_mask": true,
+      "hidden": 1024
+    },
+    {
+      "type": "future_tokens"
+    },
+    {
+      "type": "transformer",
+      "layers": 6,
+      "heads": 4,
+      "d_ff": 1024,
+      "ffn": "gelu",
+      "causal": false,
+      "norm": "pre",
+      "norm_type": "rmsnorm",
+      "rope": true
+    },
+    {
+      "type": "step_head",
+      "output": "quantile",
+      "step_dim": 64,
+      "bins": 512,
+      "steps_per_token": 0
+    }
+  ]
+}

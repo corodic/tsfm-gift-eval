@@ -1,0 +1,37 @@
+# Compute scaling of 5.3M laptop champion (Model 37) to 24,000 steps: random context cropping (25%, 32..2048) + front-weighted horizon loss (0.5) + relative floor.
+name: p3_5m_24k_short
+data: data/gep
+synth: ""
+out: runs
+steps: 24000
+batch_size: 256
+lr: 0.001
+warmup: 600
+weight_decay: 0.05
+eval_every: 1000
+val_batches: 40
+seed: 0
+workers: 6
+amp: true
+synth_steps: 0
+model:
+  backbone: encoder_future
+  input: patch
+  output: quantile
+  context: 2048
+  horizon: 512
+  patch: 16
+  pos_emb: rope
+  conv_channels: 0
+  use_freq_emb: true
+  freq_interpolate: true
+  use_calendar_emb: true
+  calendar_min_year: 1850
+  relative_floor: true
+  horizon_weight: 0.5
+window:
+  mixup_prob: 0.2
+  synth_prob: 0.0
+  ts_root: data/gep_ts
+  crop_prob: 0.25
+  crop_min: 32

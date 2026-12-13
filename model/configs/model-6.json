@@ -1,0 +1,43 @@
+{
+  "name": "M6 · Bins→Bins",
+  "description": "Run final of the tsfm-takehome session: bins in, bins out (cross-entropy), 0 % synthetic data, 30,000 steps. The model forecasts 256 steps per pass and rolls out for longer horizons.",
+  "context_length": 1024,
+  "patch_length": 32,
+  "d_model": 256,
+  "max_horizon": 256,
+  "blocks": [
+    {
+      "type": "scaler",
+      "method": "standard"
+    },
+    {
+      "type": "bin_embed",
+      "bins": 512,
+      "bin_range": 10,
+      "bin_dim": 32
+    },
+    {
+      "type": "future_tokens"
+    },
+    {
+      "type": "position",
+      "method": "learned"
+    },
+    {
+      "type": "transformer",
+      "layers": 6,
+      "heads": 4,
+      "d_ff": 1024,
+      "ffn": "gelu",
+      "causal": false,
+      "norm": "pre",
+      "norm_type": "rmsnorm"
+    },
+    {
+      "type": "step_head",
+      "output": "bins",
+      "step_dim": 64,
+      "bins": 512
+    }
+  ]
+}

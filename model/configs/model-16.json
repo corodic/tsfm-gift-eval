@@ -1,0 +1,41 @@
+{
+  "name": "M16 · Patch→Q + Flatten",
+  "description": "Run ab_patchtst_flatten of the overnight ablations. Block C: PatchTST flatten head; compared with Model 4 (patch in, quantiles out). 8,000 steps, best validation CRPS 0.5918.",
+  "context_length": 1024,
+  "patch_length": 32,
+  "d_model": 256,
+  "max_horizon": 256,
+  "blocks": [
+    {
+      "type": "scaler",
+      "method": "standard"
+    },
+    {
+      "type": "patch_embed",
+      "observed_mask": true,
+      "hidden": 1024
+    },
+    {
+      "type": "position",
+      "method": "learned"
+    },
+    {
+      "type": "transformer",
+      "layers": 6,
+      "heads": 4,
+      "d_ff": 1024,
+      "ffn": "gelu",
+      "causal": false,
+      "norm": "pre",
+      "norm_type": "rmsnorm",
+      "rope": false
+    },
+    {
+      "type": "flatten_head",
+      "output": "quantile",
+      "step_dim": 8,
+      "bins": 512,
+      "flatten_dim": 8
+    }
+  ]
+}

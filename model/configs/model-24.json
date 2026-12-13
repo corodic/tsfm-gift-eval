@@ -1,0 +1,40 @@
+{
+  "name": "M24 · Patch→Q + RoPE",
+  "description": "Run p2_ctx2048_h512 of Phase 2. Exp 3: context 2048 and horizon 512 in one pass (64 + 16 tokens). 8,000 steps, best validation CRPS 0.5107.",
+  "context_length": 2048,
+  "patch_length": 32,
+  "d_model": 256,
+  "max_horizon": 512,
+  "blocks": [
+    {
+      "type": "scaler",
+      "method": "standard"
+    },
+    {
+      "type": "patch_embed",
+      "observed_mask": true,
+      "hidden": 1024
+    },
+    {
+      "type": "future_tokens"
+    },
+    {
+      "type": "transformer",
+      "layers": 6,
+      "heads": 4,
+      "d_ff": 1024,
+      "ffn": "gelu",
+      "causal": false,
+      "norm": "pre",
+      "norm_type": "rmsnorm",
+      "rope": true
+    },
+    {
+      "type": "step_head",
+      "output": "quantile",
+      "step_dim": 64,
+      "bins": 512,
+      "steps_per_token": 0
+    }
+  ]
+}

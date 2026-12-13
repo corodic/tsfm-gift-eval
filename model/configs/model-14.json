@@ -1,0 +1,44 @@
+{
+  "name": "M14 · Patch→Q",
+  "description": "Run ab_patch16 of the overnight ablations. Block C: patches of 16 steps. 8,000 steps, best validation CRPS 0.5877.",
+  "context_length": 1024,
+  "patch_length": 16,
+  "d_model": 256,
+  "max_horizon": 256,
+  "blocks": [
+    {
+      "type": "scaler",
+      "method": "standard"
+    },
+    {
+      "type": "patch_embed",
+      "observed_mask": true,
+      "hidden": 1024
+    },
+    {
+      "type": "future_tokens"
+    },
+    {
+      "type": "position",
+      "method": "learned"
+    },
+    {
+      "type": "transformer",
+      "layers": 6,
+      "heads": 4,
+      "d_ff": 1024,
+      "ffn": "gelu",
+      "causal": false,
+      "norm": "pre",
+      "norm_type": "rmsnorm",
+      "rope": false
+    },
+    {
+      "type": "step_head",
+      "output": "quantile",
+      "step_dim": 64,
+      "bins": 512,
+      "steps_per_token": 0
+    }
+  ]
+}

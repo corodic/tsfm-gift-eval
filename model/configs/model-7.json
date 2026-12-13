@@ -1,0 +1,45 @@
+{
+  "name": "M7 · Bins→Bins",
+  "description": "Run ab_bins_bins_nosynth of the overnight ablations. Block A: input bins, output bins, no synthetic data, TSMixup 0.2. 8,000 steps, best validation CRPS 0.5798.",
+  "context_length": 1024,
+  "patch_length": 32,
+  "d_model": 256,
+  "max_horizon": 256,
+  "blocks": [
+    {
+      "type": "scaler",
+      "method": "standard"
+    },
+    {
+      "type": "bin_embed",
+      "bins": 512,
+      "bin_range": 10,
+      "bin_dim": 32
+    },
+    {
+      "type": "future_tokens"
+    },
+    {
+      "type": "position",
+      "method": "learned"
+    },
+    {
+      "type": "transformer",
+      "layers": 6,
+      "heads": 4,
+      "d_ff": 1024,
+      "ffn": "gelu",
+      "causal": false,
+      "norm": "pre",
+      "norm_type": "rmsnorm",
+      "rope": false
+    },
+    {
+      "type": "step_head",
+      "output": "bins",
+      "step_dim": 64,
+      "bins": 512,
+      "steps_per_token": 0
+    }
+  ]
+}

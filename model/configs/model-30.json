@@ -1,0 +1,49 @@
+{
+  "name": "M30 · Patch→Q + RoPE + Freq + Calendar",
+  "description": "Run l4_stack_p16 of the L4 cloud campaign.  8,000 steps, best validation CRPS 0.4914.",
+  "context_length": 2048,
+  "patch_length": 16,
+  "d_model": 256,
+  "max_horizon": 512,
+  "blocks": [
+    {
+      "type": "scaler",
+      "method": "standard"
+    },
+    {
+      "type": "patch_embed",
+      "observed_mask": true,
+      "hidden": 1024
+    },
+    {
+      "type": "future_tokens"
+    },
+    {
+      "type": "freq_embed",
+      "hidden": 32,
+      "dropout": 20
+    },
+    {
+      "type": "calendar_embed",
+      "dropout": 25
+    },
+    {
+      "type": "transformer",
+      "layers": 6,
+      "heads": 4,
+      "d_ff": 1024,
+      "ffn": "gelu",
+      "causal": false,
+      "norm": "pre",
+      "norm_type": "rmsnorm",
+      "rope": true
+    },
+    {
+      "type": "step_head",
+      "output": "quantile",
+      "step_dim": 64,
+      "bins": 512,
+      "steps_per_token": 0
+    }
+  ]
+}

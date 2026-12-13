@@ -1,0 +1,34 @@
+# Python & environments
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+dist/
+build/
+
+# Large datasets, memmaps, and checkpoints (never commit multi-GB binaries)
+data/gep/
+data/gep_ts/
+data/gep_big/
+data/gep_big_ts/
+data/gift_eval/
+data/synth/
+data/catalog/
+data/eval/
+data/results/
+runs/
+results/
+logs/
+*.pt
+*.pth
+*.f32
+*.npy
+*.npz
+*.parquet
+
+# OS & editor junk
+.DS_Store
+.vscode/
+.idea/

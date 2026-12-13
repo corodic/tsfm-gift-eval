@@ -1,0 +1,77 @@
+key,label,config,inference,ours,tokens,zero_shot,crps,mase,msis,configs
+Chronos-3 (Large),Chronos-3 Large,,,False,patch,False,0.429940,0.637160,0.356834,97
+Chronos-3 (Base),Chronos-3 Base,,,False,patch,False,0.435372,0.644488,0.364792,97
+Timestral-209M,Timestral-209M,,,False,patch,True,0.446010,0.657547,0.375992,97
+TimesFM-3,TimesFM-3,,,False,patch,True,0.455680,0.666826,0.386287,97
+Chronos-3 (Tiny),Chronos-3 Tiny,,,False,patch,False,0.460597,0.676686,0.388775,97
+Timestral-5M,Timestral-5M,,,False,patch,True,0.478864,0.704905,0.403685,97
+Timer-S1,Timer-S1,,,False,patch,False,0.485299,0.693350,0.495257,97
+Chronos-2,Chronos-2,,,False,patch,False,0.485416,0.697793,0.403839,97
+TimesFM-2.5,TimesFM-2.5,,,False,patch,True,0.490288,0.705031,0.422550,97
+Moirai2,Moirai-2,,,False,patch,False,0.516438,0.728130,0.576072,97
+Toto-2.0-4m,Toto-2.0-4m,,,False,patch,False,0.524162,0.756540,0.455209,97
+ours/l4_flagship_bigdata_qpath,M34 · Patch→Q + RoPE + Freq + Calendar + Q-Path + inference tricks,model-34,Q-Path + inference tricks,True,patch,True,0.551765,0.809270,0.491019,97
+ours/l4_ensemble_gep_big,"M34 · Patch→Q + RoPE + Freq + Calendar + ensemble with Model 33, Q-Path + inference tricks",model-34,"ensemble with Model 33, Q-Path + inference tricks",True,patch,True,0.555759,0.813135,0.484965,97
+sundial_base_128m,Sundial-base,,,False,patch,True,0.559038,0.750221,0.759341,97
+ours/l4_ensemble_flagship,"M34 · Patch→Q + RoPE + Freq + Calendar + ensemble with Model 35, Q-Path + inference tricks",model-34,"ensemble with Model 35, Q-Path + inference tricks",True,patch,True,0.561807,0.826596,0.484696,97
+ours/l4_flagship_bigdata,M34 · Patch→Q + RoPE + Freq + Calendar,model-34,,True,patch,True,0.566535,0.825800,0.532099,97
+ours/l4_scale40m_gep_qpath,M33 · Patch→Q + RoPE + Freq + Calendar + Q-Path + inference tricks,model-33,Q-Path + inference tricks,True,patch,True,0.573999,0.835415,0.495956,97
+chronos_bolt_small,Chronos-Bolt-small,,,False,patch,False,0.576707,0.822103,0.711402,97
+ours/ensemble_m30_m20,"M30 · Patch→Q + RoPE + Freq + Calendar + ensemble with Model 20, Q-Path + inference tricks",model-30,"ensemble with Model 20, Q-Path + inference tricks",True,patch,True,0.582965,0.859571,0.509304,97
+ours/ensemble_m37_m20,"M37 · Patch→Q + RoPE + Freq + Calendar + ensemble with Model 20, Q-Path + inference tricks",model-37,"ensemble with Model 20, Q-Path + inference tricks",True,patch,True,0.583309,0.857380,0.514773,97
+ours/p3_short_boost_qpath,M37 · Patch→Q + RoPE + Freq + Calendar + Q-Path + inference tricks,model-37,Q-Path + inference tricks,True,patch,True,0.585238,0.866120,0.514457,97
+ours/ensemble_m24_fv2,"M24 · Patch→Q + RoPE + ensemble with Model 20, Q-Path + inference tricks",model-24,"ensemble with Model 20, Q-Path + inference tricks",True,patch,True,0.586557,0.860915,0.511157,97
+PatchTST,"PatchTST, trained on each dataset",,,False,patch,False,0.587049,0.848633,0.573665,97
+ours/l4_stack_p16_qpath,M30 · Patch→Q + RoPE + Freq + Calendar + Q-Path + inference tricks,model-30,Q-Path + inference tricks,True,patch,True,0.588752,0.871855,0.517347,97
+ours/p3_p16_conv_short_qpath,M38 · Patch→Q + RoPE + Freq + Calendar + Conv + Q-Path + inference tricks,model-38,Q-Path + inference tricks,True,patch,True,0.589182,0.863560,0.514463,97
+ours/l4_scale40m_gep,M33 · Patch→Q + RoPE + Freq + Calendar,model-33,,True,patch,True,0.590140,0.858241,0.540984,97
+ours/p3_multitok_7_16_short_qpath,M39 · Patch→Q + RoPE + Freq + Calendar + Multi-Tokenizer + Q-Path + inference tricks,model-39,Q-Path + inference tricks,True,patch,True,0.593130,0.878115,0.514539,97
+ours/l4_ensemble_s1,"M31 · Patch→Q + RoPE + Freq + Calendar + Conv + ensemble with Model 32, Q-Path + inference tricks",model-31,"ensemble with Model 32, Q-Path + inference tricks",True,patch,True,0.593300,0.874749,0.507007,97
+ours/l4_causal40m_bigdata_qpath,M35 · Patch→Q + Causal + RoPE + Freq + Calendar + Conv + Q-Path + inference tricks,model-35,Q-Path + inference tricks,True,patch,True,0.595857,0.873516,0.538801,97
+ours/coprime_p16_7_25_qpath,M36 · Patch→Q + RoPE + Freq + Calendar + Multi-Tokenizer + Q-Path + inference tricks,model-36,Q-Path + inference tricks,True,patch,True,0.597304,0.882443,0.517911,97
+ours/p3_short_boost,M37 · Patch→Q + RoPE + Freq + Calendar,model-37,,True,patch,True,0.597801,0.883016,0.548695,97
+ours/p2_ctx2048_h512_qpath,M24 · Patch→Q + RoPE + Q-Path + inference tricks,model-24,Q-Path + inference tricks,True,patch,True,0.600742,0.882707,0.522000,97
+ours/l4_stack_p32_qpath,M29 · Patch→Q + RoPE + Freq + Calendar + Conv + Q-Path + inference tricks,model-29,Q-Path + inference tricks,True,patch,True,0.602977,0.891252,0.526130,97
+ours/p3_p16_conv_short,M38 · Patch→Q + RoPE + Freq + Calendar + Conv,model-38,,True,patch,True,0.603691,0.883406,0.548220,97
+ours/l4_stack_ctx4096_qpath,M31 · Patch→Q + RoPE + Freq + Calendar + Conv + Q-Path + inference tricks,model-31,Q-Path + inference tricks,True,patch,True,0.606680,0.895352,0.523485,97
+ours/p2_ctx2048_h512,M24 · Patch→Q + RoPE,model-24,,True,patch,True,0.607845,0.893903,0.554948,97
+ours/final_v2_qpath,M20 · Patch→Q + Causal + RoPE + Freq + Calendar + Q-Path + inference tricks,model-20,Q-Path + inference tricks,True,patch,True,0.611412,0.882761,0.645409,97
+ours/l4_stack_p16,M30 · Patch→Q + RoPE + Freq + Calendar,model-30,,True,patch,True,0.612011,0.899460,0.559441,97
+ours/p3_multitok_7_16_short,M39 · Patch→Q + RoPE + Freq + Calendar + Multi-Tokenizer,model-39,,True,patch,True,0.614460,0.906455,0.556259,97
+ours/l4_causal_v2_2048_qpath,M32 · Patch→Q + Causal + RoPE + Freq + Calendar + Conv + Q-Path + inference tricks,model-32,Q-Path + inference tricks,True,patch,True,0.614771,0.899052,0.547411,97
+ours/coprime_p16_7_25,M36 · Patch→Q + RoPE + Freq + Calendar + Multi-Tokenizer,model-36,,True,patch,True,0.617107,0.899266,0.557577,97
+ours/l4_stack_ctx4096,M31 · Patch→Q + RoPE + Freq + Calendar + Conv,model-31,,True,patch,True,0.621337,0.917764,0.555724,97
+ours/l4_stack_p32,M29 · Patch→Q + RoPE + Freq + Calendar + Conv,model-29,,True,patch,True,0.621412,0.915693,0.567553,97
+ours/final_v2_tricks,M20 · Patch→Q + Causal + RoPE + Freq + Calendar + inference tricks,model-20,inference tricks,True,patch,True,0.621580,0.876593,0.733695,97
+ours/p2_patch16_rope,M23 · Patch→Q + RoPE,model-23,,True,patch,True,0.625487,0.900441,0.632693,97
+ours/p2_conv1d,M22 · Patch→Q + RoPE + Conv,model-22,,True,patch,True,0.626054,0.906653,0.640179,97
+ours/l4_causal40m_bigdata,M35 · Patch→Q + Causal + RoPE + Freq + Calendar + Conv,model-35,,True,patch,True,0.626185,0.908258,0.642883,97
+ours/final_tricks,M6 · Bins→Bins + inference tricks,model-6,inference tricks,True,bin,True,0.628251,0.913254,0.612891,97
+ours/ab_calendar_masked,M19 · Patch→Q + RoPE + Freq + Calendar,model-19,,True,patch,True,0.636948,0.929269,0.630606,97
+ours/ab_rope_freq,M18 · Patch→Q + RoPE + Freq,model-18,,True,patch,True,0.637571,0.922414,0.619396,97
+ours/final,M6 · Bins→Bins,model-6,,True,bin,True,0.638240,0.949942,0.640198,97
+ours/p2_rope,M21 · Patch→Q + RoPE,model-21,,True,patch,True,0.640964,0.916865,0.635572,97
+ours/final_v2,M20 · Patch→Q + Causal + RoPE + Freq + Calendar,model-20,,True,patch,True,0.647964,1.018644,0.801249,97
+Moirai_small,Moirai-small,,,False,patch,True,0.650372,0.946095,0.665180,97
+ours/l4_causal_v2_2048,M32 · Patch→Q + Causal + RoPE + Freq + Calendar + Conv,model-32,,True,patch,True,0.651796,0.924222,0.638822,97
+ours/ab_timesfm_causal,M15 · Patch→Q + Causal,model-15,,True,patch,True,0.653499,0.912422,0.732465,97
+ours/p2_multipatch_freq,M25 · Patch→Q + RoPE + Multipatch,model-25,,True,patch,True,0.657180,0.945109,0.608587,97
+Chronos_small,Chronos-small,,,False,bin,False,0.662967,0.891672,1.068957,97
+ours/ab_nomixup,M10 · Patch→Q,model-10,,True,patch,True,0.663387,0.958066,0.627737,97
+ours/patch_quantile_nosynth,M4 · Patch→Q,model-4,,True,patch,True,0.663877,0.955562,0.630339,97
+ours/ab_patch16,M14 · Patch→Q,model-14,,True,patch,True,0.672132,0.976980,0.633776,97
+ours/ab_synthv2_10,M11 · Patch→Q,model-11,,True,patch,True,0.672228,0.971071,0.630990,97
+ours/ab_patch_bins_nosynth,M8 · Patch→Bins,model-8,,True,patch,True,0.673096,0.986006,0.649750,97
+ours/ab_temp025,M13 · Patch→Q,model-13,,True,patch,True,0.678250,0.975865,0.647938,97
+ours/bins_bins_tricks,M3 · Bins→Bins + inference tricks,model-3,inference tricks,True,bin,True,0.678821,0.981201,0.660875,97
+ours/ab_bins_bins_nosynth,M7 · Bins→Bins,model-7,,True,bin,True,0.679436,1.005157,0.669656,97
+TimesFM,TimesFM v1,,,False,patch,False,0.680370,1.077071,0.978858,97
+ours/ab_patchtst_flatten,M16 · Patch→Q + Flatten,model-16,,True,patch,True,0.690231,0.992922,0.674272,97
+ours/bins_bins,M3 · Bins→Bins,model-3,,True,bin,True,0.691831,1.014875,0.678378,97
+ours/ab_bins_quantile_nosynth,M9 · Bins→Q,model-9,,True,bin,True,0.695601,1.013529,0.658037,97
+ours/patch_quantile,M1 · Patch→Q,model-1,,True,patch,True,0.707168,1.018519,0.664623,97
+ours/ab_synthv2_30,M12 · Patch→Q,model-12,,True,patch,True,0.717549,1.040197,0.674277,97
+ours/ab_robust_scale,M17 · Patch→Q + Robust,model-17,,True,patch,True,0.758775,1.098235,0.744098,97
+Seasonal_Naive,Seasonal naive,,,False,,False,1.000000,1.000000,1.000000,97
+ours/patch_point_huber,M5 · Patch→Point,model-5,,True,patch,True,1.063645,1.262324,3.380725,97
+ours/patch_point,M2 · Patch→Point,model-2,,True,patch,True,1.376672,1.676307,4.489447,97

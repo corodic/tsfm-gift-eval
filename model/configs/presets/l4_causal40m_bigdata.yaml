@@ -1,0 +1,41 @@
+name: l4_causal40m_bigdata
+data: data/gep_big
+synth: ''
+out: runs
+steps: 60000
+batch_size: 256
+lr: 0.0005
+warmup: 1500
+weight_decay: 0.05
+eval_every: 2500
+val_batches: 40
+seed: 0
+workers: 6
+amp: true
+synth_steps: 0
+model:
+  backbone: causal_decoder
+  input: patch
+  output: quantile
+  context: 2048
+  horizon: 512
+  patch: 32
+  out_patch: 256
+  step_dim: 16
+  scale_jump: true
+  pos_emb: rope
+  conv_channels: 2
+  conv_kernel: 7
+  use_freq_emb: true
+  freq_interpolate: true
+  use_calendar_emb: true
+  calendar_min_year: 1850
+  d_model: 512
+  n_layers: 12
+  n_heads: 8
+  d_ff: 2048
+  relative_floor: true
+window:
+  mixup_prob: 0.2
+  synth_prob: 0.0
+  ts_root: data/gep_big_ts

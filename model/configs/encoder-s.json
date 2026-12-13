@@ -1,0 +1,16 @@
+{
+  "name": "Encoder-S",
+  "description": "Encoder-only patch transformer in the style of PatchTST. Learned future tokens stand for the horizon, so one forward pass gives all 900 steps.",
+  "context_length": 2048,
+  "patch_length": 32,
+  "d_model": 256,
+  "max_horizon": 900,
+  "blocks": [
+    {"type": "scaler", "method": "mean_abs"},
+    {"type": "patch_embed", "observed_mask": true},
+    {"type": "future_tokens"},
+    {"type": "position", "method": "learned"},
+    {"type": "transformer", "layers": 4, "heads": 8, "d_ff": 1024, "ffn": "gelu", "causal": false, "norm": "pre"},
+    {"type": "quantile_head", "output_patch": 32}
+  ]
+}

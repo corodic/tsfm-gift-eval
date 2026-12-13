@@ -1,0 +1,49 @@
+{
+  "name": "M33 · Patch→Q + RoPE + Freq + Calendar",
+  "description": "Run l4_scale40m_gep of the L4 cloud campaign.  35,000 steps, best validation CRPS 0.4687.",
+  "context_length": 2048,
+  "patch_length": 16,
+  "d_model": 512,
+  "max_horizon": 512,
+  "blocks": [
+    {
+      "type": "scaler",
+      "method": "standard"
+    },
+    {
+      "type": "patch_embed",
+      "observed_mask": true,
+      "hidden": 2048
+    },
+    {
+      "type": "future_tokens"
+    },
+    {
+      "type": "freq_embed",
+      "hidden": 32,
+      "dropout": 20
+    },
+    {
+      "type": "calendar_embed",
+      "dropout": 25
+    },
+    {
+      "type": "transformer",
+      "layers": 12,
+      "heads": 8,
+      "d_ff": 2048,
+      "ffn": "gelu",
+      "causal": false,
+      "norm": "pre",
+      "norm_type": "rmsnorm",
+      "rope": true
+    },
+    {
+      "type": "step_head",
+      "output": "quantile",
+      "step_dim": 64,
+      "bins": 512,
+      "steps_per_token": 0
+    }
+  ]
+}
