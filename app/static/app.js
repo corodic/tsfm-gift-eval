@@ -404,8 +404,7 @@ function sliceShareText(slices, kind, value) {
   const count = slices.configs?.[kind]?.[value];
   if (count == null) return "";
   const total = Object.values(slices.configs?.[kind] ?? {}).reduce((sum, n) => sum + n, 0) || 97;
-  const pct = Math.round((100 * count) / total);
-  return `${pct}% · ${count}`;
+  return `${Math.round((100 * count) / total)}%`;
 }
 
 function boardHtml(rows, slices, ui) {
@@ -1471,7 +1470,7 @@ function slicesHtml(a, b, ui) {
     const shareText = sliceShareText(slices, kind, value);
     return `<tr><td>${esc(value)} <small>${shareText}</small></td><td>${fixed(scoreA)}</td><td>${fixed(scoreB)}</td><td>${deltaHtml(scoreA, scoreB)}</td></tr>`;
   }).join("");
-  return `<table class="scores cmp-slices"><thead><tr><th>Slice <small>% · configs</small></th><th>${tag("a")}</th>
+  return `<table class="scores cmp-slices"><thead><tr><th>Slice <small>%</small></th><th>${tag("a")}</th>
     <th>${tag("b")}</th><th>Δ %</th></tr></thead><tbody>${body}</tbody></table>`;
 }
 
