@@ -399,14 +399,22 @@ function boardRows(rows, mode) {
   return rows.filter((row) => (row.ours ? best.get(row.config) === row : MILESTONE_BOARD.includes(row.key)));
 }
 
+function sliceShareText(slices, kind, value) {
+  const count = slices.configs?.[kind]?.[value];
+  if (count == null) return "";
+  const total = Object.values(slices.configs?.[kind] ?? {}).reduce((sum, n) => sum + n, 0) || 97;
+  const pct = Math.round((100 * count) / total);
+  return `${pct}% · ${count}`;
+}
+
 function boardHtml(rows, slices, ui) {
   if (!rows.length) return `<p class="empty">No GIFT-Eval table.</p>`;
   const kind = slices.kinds?.[ui.slice]?.length ? ui.slice : "";
-  // Columns: [id, header, value of a row]. A slice shows one column per value, with its configuration count.
+  // Columns: [id, header, value of a row]. A slice shows one column per value, with its share & configuration count.
   const columns = kind
     ? slices.kinds[kind].map((value) => [
         `v:${value}`,
-        `${esc(value)} <small>${slices.configs[kind][value]}</small>`,
+        `${esc(value)}<br><small>${sliceShareText(slices, kind, value)}</small>`,
         (row) => slices.scores[row.key]?.[kind]?.[value]?.[ui.metric],
       ])
     : METRIC_TABS.map(([key, label]) => [key, label, (row) => row[key]]);
@@ -1463,10 +1471,10 @@ function slicesHtml(a, b, ui) {
   const body = projectionRows(ui.projection).map(([kind, value]) => {
     const scoreA = slices.scores?.[first]?.[kind]?.[value]?.[ui.sliceMetric];
     const scoreB = slices.scores?.[second]?.[kind]?.[value]?.[ui.sliceMetric];
-    const count = slices.configs?.[kind]?.[value];
-    return `<tr><td>${esc(value)} <small>${count ?? ""}</small></td><td>${fixed(scoreA)}</td><td>${fixed(scoreB)}</td><td>${deltaHtml(scoreA, scoreB)}</td></tr>`;
+    const shareText = sliceShareText(slices, kind, value);
+    return `<tr><td>${esc(value)} <small>${shareText}</small></td><td>${fixed(scoreA)}</td><td>${fixed(scoreB)}</td><td>${deltaHtml(scoreA, scoreB)}</td></tr>`;
   }).join("");
-  return `<table class="scores cmp-slices"><thead><tr><th>Slice <small>configs</small></th><th>${tag("a")}</th>
+  return `<table class="scores cmp-slices"><thead><tr><th>Slice <small>% · configs</small></th><th>${tag("a")}</th>
     <th>${tag("b")}</th><th>Δ %</th></tr></thead><tbody>${body}</tbody></table>`;
 }
 

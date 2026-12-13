@@ -681,7 +681,7 @@ table.abl td.go { text-align: right; }
 /* ---------- leaderboard: our rows carry a vermilion edge ---------- */
 table.board th[data-bsort] { cursor: pointer; user-select: none; }
 table.board th[data-bsort]:hover { color: var(--ink); }
-table.board th small { font-weight: 400; color: var(--faint); }
+table.board th small { font-weight: 400; color: var(--faint); font-size: 11px; white-space: nowrap; }
 table.board .c { text-align: center; }
 table.board .rank { width: 2.5em; color: var(--faint); }
 table.board td.best { font-weight: 700; }
