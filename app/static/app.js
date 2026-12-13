@@ -494,6 +494,7 @@ const STAGES = [
       ["p16, no RoPE", "model-4", "model-14"],
       ["Causal decoder", "model-4", "model-15"],
       ["+RoPE", "model-4", "model-21"],
+      ["p16 with RoPE", "model-21", "model-23"],
     ],
   },
   {
@@ -503,7 +504,6 @@ const STAGES = [
       ["+Freq", "model-21", "model-18"],
       ["+Calendar frequencies", "model-18", "model-19"],
       ["+Conv", "model-21", "model-22"],
-      ["p16 with RoPE", "model-21", "model-23"],
       ["ctx 2048 / H 512", "model-21", "model-24"],
     ],
   },
