@@ -491,7 +491,6 @@ const STAGES = [
     rows: [
       ["Bins→Bins", "model-4", "model-7"],
       ["Synth 10 % v2", "model-4", "model-11"],
-      ["Robust scaling", "model-4", "model-17"],
       ["p16, no RoPE", "model-4", "model-14"],
       ["Causal decoder", "model-4", "model-15"],
       ["+RoPE", "model-4", "model-21"],
