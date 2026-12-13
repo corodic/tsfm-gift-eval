@@ -17,6 +17,8 @@ const store = {
   modelsView: loadSaved(MODELS_VIEW, { layout: "matrix", sort: "", dir: 1, filters: ["trained"] }),
   compare: loadSaved(COMPARE, { a: null, b: null }),
 };
+if (store.boardView.metric !== "crps" && store.boardView.metric !== "mase") store.boardView.metric = "crps";
+if (store.modelsView.sort === "msis") store.modelsView.sort = "";
 let mounted = { update() {}, dispose() {} };
 
 const BASELINE_NAMES = {
@@ -384,7 +386,6 @@ const SLICE_TABS = [
 const METRIC_TABS = [
   ["crps", "CRPS"],
   ["mase", "MASE"],
-  ["msis", "MSIS"],
 ];
 
 function boardRows(rows, mode) {
@@ -543,13 +544,14 @@ function ablationLabel([label, idA, idB]) {
 // The GIFT-Eval rows of an ablation: the raw rows of A and B, or the raw and the best row of one model.
 const ablationRows = (a, b) => (a.id === b.id ? [a.gift_eval, bestRow(b)] : [a.gift_eval, b.gift_eval]);
 
-// The largest change from A to B: the MSIS, or the CRPS of a slice of the compare page (10S to long).
+// The largest CRPS change from A to B across the key slices (10S to long).
 function keySlice(rowA, rowB) {
   const scores = store.server.gift_slices?.scores ?? {};
-  const candidates = [
-    ["MSIS", rowA.msis, rowB.msis],
-    ...SLICE_ROWS.map(([kind, value]) => [value, scores[rowA.key]?.[kind]?.[value]?.crps, scores[rowB.key]?.[kind]?.[value]?.crps]),
-  ];
+  const candidates = SLICE_ROWS.map(([kind, value]) => [
+    value,
+    scores[rowA.key]?.[kind]?.[value]?.crps,
+    scores[rowB.key]?.[kind]?.[value]?.crps,
+  ]);
   let key = null;
   for (const [label, first, second] of candidates) {
     if (first == null || second == null || !first) continue;
@@ -667,9 +669,9 @@ function scoresHtml(model) {
     return `<td${row[key] === best ? ' class="best"' : ""}>${fixed(row[key])}</td>`;
   };
   const body = rows
-    .map((row) => `<tr><td><span class="inf">${esc(inferenceLabel(row))}</span></td>${cell(row, "crps")}${cell(row, "mase")}${cell(row, "msis")}</tr>`)
+    .map((row) => `<tr><td><span class="inf">${esc(inferenceLabel(row))}</span></td>${cell(row, "crps")}${cell(row, "mase")}</tr>`)
     .join("");
-  return `<table class="scores"><thead><tr><th>Inference</th><th>CRPS</th><th>MASE</th><th>MSIS</th></tr></thead><tbody>${body}</tbody></table>`;
+  return `<table class="scores"><thead><tr><th>Inference</th><th>CRPS</th><th>MASE</th></tr></thead><tbody>${body}</tbody></table>`;
 }
 
 function runMeta(run) {
@@ -693,7 +695,6 @@ function detailStats(model) {
     statHtml("Val CRPS", fixed(val, 4), valNote),
     statHtml("GIFT CRPS", fixed(raw?.crps), raw && best && best !== raw ? `${inferenceName(best)} ${fixed(best.crps)}` : raw ? "raw" : "—"),
     statHtml("MASE", fixed(raw?.mase), raw ? "raw" : "—"),
-    statHtml("MSIS", fixed(raw?.msis), raw ? "raw" : "—"),
   ].join("");
 }
 
@@ -1366,7 +1367,6 @@ const MATRIX_COLUMNS = [
   { key: "val", label: "Val", value: valOf, cell: (m) => fixed(valOf(m), 4), num: true, best: true },
   { key: "crps", label: "CRPS", value: (m) => m.gift_eval?.crps, num: true, best: true },
   { key: "mase", label: "MASE", value: (m) => m.gift_eval?.mase, num: true, best: true },
-  { key: "msis", label: "MSIS", value: (m) => m.gift_eval?.msis, num: true, best: true },
 ];
 
 // Missing values go last in both directions; ties keep the model order.
@@ -1440,7 +1440,6 @@ const KPIS = [
     note: (a, b) => `A ${inferenceName(bestRow(a))} · B ${inferenceName(bestRow(b))}`,
   },
   { label: "MASE", raw: true, value: (model, row) => row?.mase },
-  { label: "MSIS", raw: true, value: (model, row) => row?.msis },
   { label: "Params", value: (model) => model.arch.parameters || null, format: params, neutral: true },
 ];
 
@@ -1580,7 +1579,7 @@ function mountCompare(idA, idB) {
           <div class="panel-head"><h2>GIFT-Eval slices</h2><div class="controls">
             <label>Projection <select data-ui="projection">${PROJECTIONS.map(([value, label]) => `<option value="${value}">${label}</option>`).join("")}</select></label>
             ${same ? "" : `<label>Rows <select data-ui="sliceRows"><option value="raw">raw</option><option value="best">best / Q-Path</option></select></label>`}
-            <label>Metric <select data-ui="sliceMetric"><option value="crps">CRPS</option><option value="mase">MASE</option><option value="msis">MSIS</option></select></label>
+            <label>Metric <select data-ui="sliceMetric"><option value="crps">CRPS</option><option value="mase">MASE</option></select></label>
           </div></div>
           <div id="cmp-slices"></div>
         </div>
