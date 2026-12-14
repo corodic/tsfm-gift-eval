@@ -1,5 +1,7 @@
 # TSFM · GiftEvalPretrain → GIFT-Eval
 
+> **Live Demo (no install required):** [**Interactive Model Lab App**](https://corodic.github.io/tsfm-gift-eval/) · [**Interactive Slide Deck**](https://corodic.github.io/tsfm-gift-eval/presentation.html)
+
 Univariate Time-Series Foundation Model pretrained from scratch on [`theforecastingcompany/GiftEvalPretrain`](https://huggingface.co/datasets/theforecastingcompany/GiftEvalPretrain) and evaluated zero-shot on the official **97-configuration GIFT-Eval** benchmark (`CRPS` and `MASE` relative to Seasonal Naive, geometric mean — lower is better).
 
 Starting from a `0.707` CRPS prototype (`5.6M` params), controlled **A vs B** ablations guided by visual error analysis on real series brought a single **`39.5M` model (`Model 34`)** trained on `1× NVIDIA L4` to **`0.552` CRPS / `0.809` MASE** — ranking **#12** ahead of **Sundial-base (`0.559`)**, **Chronos-Bolt-small (`0.577`)**, and **PatchTST (`0.587`)**.

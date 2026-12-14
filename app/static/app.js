@@ -5,6 +5,9 @@ import { Diagram } from "./diagram.js";
 import { KIND_LABEL, configJson, copyText, esc, fixed, hideTip, num, params, share, showTip, toast, wait, whole } from "./util.js";
 
 const view = document.getElementById("view");
+const STATIC_SITE = Boolean(window.__STATIC_SITE__);
+const STATE_URL = STATIC_SITE ? "./api/state.json" : "/api/state";
+const FORECASTS_URL = STATIC_SITE ? "./api/forecasts.json" : "/api/forecasts";
 const DRAFTS = "model-lab.drafts";
 const MODELS_VIEW = "model-lab.models";
 const BOARD_VIEW = "model-lab.board";
@@ -1079,6 +1082,10 @@ function mountEditor(draftId) {
   let timer;
   let request = 0;
   const refresh = async () => {
+    if (STATIC_SITE) {
+      paint();
+      return;
+    }
     const mine = ++request;
     try {
       const response = await fetch("/api/describe", {
@@ -1194,6 +1201,10 @@ function mountEditor(draftId) {
   const onClick = async (event) => {
     const action = event.target.closest("[data-action]")?.dataset.action;
     if (action === "save-config") {
+      if (STATIC_SITE) {
+        toast("Static preview: download/copy JSON or run locally with `uv run python -m app` to save.");
+        return;
+      }
       try {
         const res = await fetch("/api/configs", {
           method: "POST",
@@ -1531,7 +1542,7 @@ const thumbsHtml = (a, b) =>
 const compareUi = { onlyDiff: true, projection: "key", sliceRows: "raw", sliceMetric: "crps", series: "", mode: "raw" };
 let forecastsRequest = null;
 const loadForecasts = () =>
-  (forecastsRequest ??= fetch("/api/forecasts", { cache: "no-store" })
+  (forecastsRequest ??= fetch(FORECASTS_URL, { cache: "no-store" })
     .then((response) => (response.ok ? response.json() : {}))
     .catch(() => ({})));
 
@@ -1791,7 +1802,7 @@ function renderConnection() {
 
 async function poll() {
   try {
-    const response = await fetch("/api/state", { cache: "no-store" });
+    const response = await fetch(STATE_URL, { cache: "no-store" });
     if (!response.ok) throw new Error(String(response.status));
     const state = await response.json();
     store.online = true;
@@ -1850,4 +1861,4 @@ document.addEventListener("click", (event) => {
 applyTheme();
 await Promise.race([document.fonts.ready, wait(1500)]);
 await poll();
-setInterval(() => document.visibilityState === "visible" && poll(), 4000);
+if (!STATIC_SITE) setInterval(() => document.visibilityState === "visible" && poll(), 4000);
