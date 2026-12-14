@@ -1,0 +1,1989 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TSFM take-home deck</title>
+<meta name="claude:search" content="A 13-slide interactive presentation about a time-series foundation model trained on GiftEvalPretrain and scored zero-shot on GIFT-Eval. Each slide pairs an animated diagram on the left with equations, short findings and A vs B numbers on the right, in a clean white editorial style. Move with the arrow keys; a progress bar shows Step 1 to Step 4. A research talk or keynote deck about tokenization, RoPE, encoders, scaling and inference tricks.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&display=swap">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<style>
+:root{color-scheme:light;--ink:#0f172a;--ink2:#334155;--mute:#64748b;--faint:#94a3b8;--hair:#e2e8f0;--wash:#f6f7fb;
+--indigo:#4f46e5;--indigoL:#eef0ff;--verm:#e5482f;--vermL:#fdebe6;--emer:#059669;--emerL:#e2f6ee;--amber:#d97706;--amberL:#fef4dc;
+--serif:"Source Serif 4",Georgia,"Times New Roman",serif;--sans:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--mono:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace}
+:root[data-theme=dark],:root[data-theme=light]{color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:#fff;color:var(--ink);font:16px/1.5 var(--sans);overflow:hidden}
+#deck{position:fixed;inset:0;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior:contain;outline:none}
+#deck::-webkit-scrollbar{display:none}
+.slide{flex:0 0 100%;height:100%;position:relative;scroll-snap-align:start;scroll-snap-stop:always;overflow:hidden}
+.stage,#chrome{position:absolute;left:50%;top:50%;width:1600px;height:900px;transform:translate(-50%,-50%) scale(var(--k,1))}
+#chrome{position:fixed;pointer-events:none;z-index:2}
+
+.hd{position:absolute;left:64px;right:64px;top:38px;display:grid;grid-template-columns:auto 1fr;column-gap:18px;align-items:baseline}
+.hd .n{font:600 21px/1 var(--sans);color:var(--verm);font-variant-numeric:tabular-nums}
+.hd h2{margin:0;font:600 45px/1.06 var(--serif);letter-spacing:-.012em;color:var(--ink)}
+.hd p{grid-column:2;margin:8px 0 0;font:400 19px/1.3 var(--sans);color:var(--mute)}
+.hd .t,.hd .t.code{font:inherit;color:inherit;letter-spacing:inherit}
+
+.lf{position:absolute;left:64px;top:172px;width:780px;height:640px}
+.lf>svg{width:100%;height:100%;overflow:visible;display:block}
+.rt{position:absolute;left:896px;top:172px;width:640px;height:648px;display:flex;flex-direction:column;gap:16px}
+.ct{position:absolute;left:200px;right:200px;top:150px;bottom:92px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px}
+.wide .lf{width:700px}.wide .rt{left:812px;width:724px}
+
+.blk{opacity:0;transform:translateY(10px);transition:opacity .55s ease,transform .7s cubic-bezier(.2,.7,.2,1)}
+.blk.on{opacity:1;transform:none}
+.say{margin:0;padding-left:22px;position:relative;font:400 19px/1.44 var(--sans);color:var(--ink2)}
+.say::before{content:"";position:absolute;left:1px;top:.6em;width:7px;height:7px;border-radius:50%;background:var(--faint)}
+.say strong{color:var(--ink);font-weight:700}
+.say em{font-style:italic}
+.t{font-weight:600;color:var(--ink);white-space:nowrap}
+.t.code{font:500 .86em var(--mono);letter-spacing:-.01em}
+.up{color:var(--verm)}.dn{color:var(--emer)}
+.eq{background:var(--wash);border-radius:14px;padding:12px 18px;font-size:19px;color:var(--ink);text-align:center;overflow:hidden}
+.eq .katex{font-size:1.12em}
+.eq .katex-display{margin:.15em 0}
+.eq.sm{font-size:17px}
+.tex .katex{font-size:1.04em}
+.say .tex .katex{font-size:1.02em}
+.hl{transition:color .8s ease .9s}
+.blk.on .hl{color:var(--verm)}
+.ct>.blk{width:100%;max-width:1150px}
+.ct .eq.big{background:none;padding:0;font-size:23px}
+.ct .say{font-size:19.5px}
+.ct table.ab{font-size:17px}.ct .ab th{font-size:14px}.ct .ab td{padding:8px 10px}
+.ab.wrap td:last-child{white-space:normal;min-width:190px}
+
+table.ab{width:100%;border-collapse:collapse;font:400 15.5px/1.3 var(--sans);font-variant-numeric:tabular-nums;color:var(--ink2)}
+.ab th{font:500 13px/1.25 var(--sans);color:var(--mute);text-align:right;padding:5px 8px 7px;border-bottom:1px solid var(--hair);vertical-align:bottom}
+.ab td{padding:6px 8px;text-align:right;border-bottom:1px solid #eef1f5;white-space:nowrap}
+.ab td:first-child,.ab .m{font-variant-numeric:normal}
+.ab td:first-child,.ab th:first-child{text-align:left;padding-left:0}
+.ab td:last-child,.ab th:last-child{padding-right:0}
+.ab tr:last-child td{border-bottom:0}
+.ab tr.ours td{color:var(--ink)}
+.ab tr.grp td{font:600 13px/1 var(--sans);color:var(--mute);padding:12px 0 5px;border-bottom:1px solid var(--hair);text-align:left}
+.ab strong{color:var(--ink);font-weight:700}
+.ab.sm{font-size:14px}.ab.sm th{font-size:12.5px}.ab.sm td{padding:5px 6px}
+.cap{margin:-6px 0 0;font:400 13.5px/1.35 var(--sans);color:var(--mute)}
+.chip{display:inline-block;padding:1px 8px;border-radius:999px;font-weight:600;font-size:.92em;white-space:nowrap}
+.chip.dn{background:var(--emerL);color:var(--emer)}.chip.up{background:var(--vermL);color:var(--verm)}.chip.nt{background:#eef1f5;color:var(--ink2)}
+.m{display:inline-block;padding:1px 8px;border:1px solid var(--hair);border-radius:7px;font-weight:600;color:var(--ink);white-space:nowrap;font-size:.94em}
+.m.ours{border-color:#f6b5a7;background:var(--vermL);color:#b9321d}
+.kv{display:flex;flex-wrap:wrap;gap:8px 18px;font:400 15px/1.35 var(--sans);color:var(--ink2)}
+.kv b{font-weight:600;color:var(--ink)}
+
+.cards{position:absolute;left:64px;right:64px;top:176px;bottom:96px;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:22px}
+.card{background:var(--wash);border-radius:18px;padding:24px 28px;display:grid;grid-template-columns:1fr 210px;gap:8px 26px;align-content:center}
+.card h3{grid-column:1/-1;margin:0 0 4px;font:600 25px/1.15 var(--serif);color:var(--ink)}
+.card .say{font-size:18.5px;padding-left:0}
+.card .say::before{display:none}
+.card svg{width:210px;height:150px;overflow:visible}
+
+.rp{position:absolute;right:-6px;top:-8px;width:34px;height:34px;border-radius:50%;border:1px solid var(--hair);background:#fff;color:var(--mute);display:grid;place-items:center;cursor:pointer;opacity:.0;transition:opacity .3s;padding:0}
+.lf:hover .rp,.rp:focus-visible{opacity:1}
+.rp svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+
+#foot{position:absolute;left:64px;right:64px;bottom:22px;height:44px;display:flex;align-items:flex-end;gap:30px;pointer-events:auto}
+#steps{flex:1;display:flex;gap:24px}
+.stp{display:flex;flex-direction:column;gap:3px}
+.stp b{font:500 13px/1.2 var(--sans);color:var(--faint);white-space:nowrap;transition:color .3s}
+.stp.cur b{color:var(--ink)}
+.ticks{display:flex;gap:5px}
+.ticks button{flex:1;height:18px;border:0;padding:0;background:none;cursor:pointer;position:relative}
+.ticks button::after{content:"";position:absolute;left:0;right:0;top:7px;height:4px;border-radius:2px;background:var(--hair);transition:background .3s,height .3s,top .3s}
+.ticks button.seen::after{background:#c3cad6}
+.ticks button.cur::after{background:var(--verm);top:6px;height:6px;border-radius:3px}
+.ticks button:focus-visible{outline:2px solid var(--indigo);outline-offset:1px;border-radius:3px}
+#ctl{display:flex;align-items:center;gap:6px;padding-bottom:2px}
+#ctl button{width:36px;height:36px;border-radius:50%;border:1px solid var(--hair);background:#fff;color:var(--ink2);display:grid;place-items:center;cursor:pointer;padding:0}
+#ctl button:hover{border-color:var(--faint)}
+#ctl button:focus-visible{outline:2px solid var(--indigo);outline-offset:2px}
+#ctl svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#num{min-width:64px;text-align:center;font:500 14px/1 var(--sans);color:var(--mute);font-variant-numeric:tabular-nums}
+
+svg text{font-family:var(--sans)}
+svg text.num{font-variant-numeric:tabular-nums}
+svg .lb{font-size:14px}
+svg .lbs{font-size:12.5px}
+svg .lbk{font-size:15px;font-weight:600}
+svg .hd2{font-size:15px;font-weight:600}
+svg .mono{font-family:var(--mono);font-size:12.5px}
+svg .mth{font-family:KaTeX_Main,"Cambria Math","Times New Roman",serif}
+.comp{display:flex;flex-direction:column;gap:11px;margin-bottom:6px}
+.comp b{font:600 15px/1.2 var(--sans);color:var(--ink)}
+.crow{display:flex;flex-direction:column;gap:5px;font:500 13px/1 var(--sans);color:var(--mute)}
+.cbar{display:flex;gap:2px;height:30px;border-radius:7px;overflow:hidden}
+.cbar i{font:600 12px/1 var(--sans);font-style:normal;display:flex;align-items:center;justify-content:center;white-space:nowrap;overflow:hidden;min-width:0}
+.cards>.blk{display:grid}
+.blk .gp{transform-box:fill-box;transform-origin:center;transform:scale(.36);transition:transform 1.1s cubic-bezier(.3,1.4,.5,1) .5s}
+.blk .gx{transform-box:fill-box;transform-origin:left;transform:scaleX(0);transition:transform 1s ease .5s}
+.blk .gx2,.blk .gx3{opacity:0;transition:opacity .8s ease .6s}
+.blk.on .gp,.blk.on .gx{transform:none}
+.blk.on .gx2,.blk.on .gx3{opacity:1}
+@media (prefers-reduced-motion:reduce){.blk,.blk .gp,.blk .gx,.blk .gx2,.blk .gx3{transition:none}#deck{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<main id="deck" aria-label="Slides" tabindex="-1"></main>
+<div id="chrome">
+  <footer id="foot">
+    <nav id="steps" aria-label="Progress"></nav>
+    <div id="ctl">
+      <button id="bPrev" type="button" aria-label="Previous slide"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3 5 8l5 5"/></svg></button>
+      <span id="num"></span>
+      <button id="bNext" type="button" aria-label="Next slide"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m6 3 5 5-5 5"/></svg></button>
+      <button id="bFull" type="button" aria-label="Full screen"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 6V2h4M10 2h4v4M14 10v4h-4M6 14H2v-4"/></svg></button>
+    </div>
+  </footer>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script>
+'use strict';
+window.D = (() => {
+  const C = {
+    ink: '#0f172a', ink2: '#334155', mute: '#64748b', faint: '#94a3b8', soft: '#cbd5e1', hair: '#e2e8f0', wash: '#f6f7fb', paper: '#ffffff',
+    indigo: '#4f46e5', indigoD: '#3730a3', indigoM: '#a5b4fc', indigoL: '#e0e7ff',
+    verm: '#e5482f', vermD: '#b9321d', vermM: '#f4a291', vermL: '#fde3dc',
+    emer: '#059669', emerD: '#047857', emerM: '#6ee7b7', emerL: '#d1fae5',
+    amber: '#d97706', amberD: '#b45309', amberM: '#fcd34d', amberL: '#fef3c7',
+  };
+  const STEPS = ['Foundations', 'Ideas from error analysis', 'Scaling & inference', 'Results & next steps'];
+  const NS = 'http://www.w3.org/2000/svg';
+  const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+  const lerp = (a, b, t) => a + (b - a) * t;
+  const E = {
+    lin: (t) => t,
+    out: (t) => 1 - (1 - t) ** 3,
+    quint: (t) => 1 - (1 - t) ** 5,
+    io: (t) => (t < 0.5 ? 4 * t ** 3 : 1 - ((-2 * t + 2) ** 3) / 2),
+    back: (t) => 1 + 2.70158 * (t - 1) ** 3 + 1.70158 * (t - 1) ** 2,
+  };
+  const P = (T, a, b, e = E.out) => e(clamp((T - a) / (b - a)));
+  const f1 = (v) => (Math.round(v * 10) / 10).toString();
+
+  function el(tag, attrs, parent) {
+    const n = document.createElementNS(NS, tag);
+    if (attrs) for (const k in attrs) n.setAttribute(k, attrs[k]);
+    if (parent) parent.appendChild(n);
+    return n;
+  }
+  function set(n, attrs) {
+    for (const k in attrs) n.setAttribute(k, attrs[k]);
+    return n;
+  }
+  function tx(parent, x, y, s, attrs) {
+    const a = Object.assign({ x, y }, attrs || {});
+    if (!('fill' in a)) a.fill = /lbk|hd2/.test(a.class || '') ? C.ink : /lb/.test(a.class || '') ? C.mute : C.ink2;
+    if (/^[−+-]?[\d.,:]+\s?(%|[BMKT])?$/.test(String(s))) a.class = ((a.class || '') + ' num').trim();
+    const t = el('text', a, parent);
+    t.textContent = s;
+    return t;
+  }
+  const op = (n, v) => n.setAttribute('opacity', clamp(v).toFixed(3));
+  const mv = (n, x, y, s = 1) => n.setAttribute('transform', `translate(${f1(x)} ${f1(y)})` + (s === 1 ? '' : ` scale(${s.toFixed(4)})`));
+  const line = (pts) => pts.map((p, i) => (i ? 'L' : 'M') + f1(p[0]) + ' ' + f1(p[1])).join('');
+  function smooth(pts) {
+    if (pts.length < 3) return line(pts);
+    let d = 'M' + f1(pts[0][0]) + ' ' + f1(pts[0][1]);
+    for (let i = 0; i < pts.length - 1; i++) {
+      const p0 = pts[i - 1] || pts[i], p1 = pts[i], p2 = pts[i + 1], p3 = pts[i + 2] || p2;
+      d += `C${f1(p1[0] + (p2[0] - p0[0]) / 6)} ${f1(p1[1] + (p2[1] - p0[1]) / 6)} ${f1(p2[0] - (p3[0] - p1[0]) / 6)} ${f1(p2[1] - (p3[1] - p1[1]) / 6)} ${f1(p2[0])} ${f1(p2[1])}`;
+    }
+    return d;
+  }
+  // A path drawn by a pen: pen(n) once, then ink(n, p) with p in 0..1.
+  const pen = (n) => set(n, { pathLength: 1, 'stroke-dasharray': '1 1', 'stroke-dashoffset': 1 });
+  const ink = (n, p) => n.setAttribute('stroke-dashoffset', (1 - clamp(p)).toFixed(4));
+  function rng(seed) {
+    let a = seed >>> 0;
+    return () => {
+      a = (a + 0x6d2b79f5) >>> 0;
+      let t = a;
+      t = Math.imul(t ^ (t >>> 15), t | 1);
+      t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+  const gauss = (r) => Math.sqrt(-2 * Math.log(r() + 1e-12)) * Math.cos(2 * Math.PI * r());
+  const hatch = (svg, id, color) => {
+    const defs = svg.querySelector('defs') || el('defs', null, svg);
+    const p = el('pattern', { id, width: 6, height: 6, patternUnits: 'userSpaceOnUse', patternTransform: 'rotate(45)' }, defs);
+    el('rect', { width: 6, height: 6, fill: '#fff' }, p);
+    el('line', { x1: 0, y1: 0, x2: 0, y2: 6, stroke: color, 'stroke-width': 2.2 }, p);
+    return `url(#${id})`;
+  };
+
+  // Text: `token`, **bold**, *italic*, $tex$, [[delta chip]], {{model chip}} and {{!our model chip}}.
+  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+  const sign = (c) => (/^[−-]|better|lower/.test(c.trim()) ? 'dn' : /^\+/.test(c.trim()) ? 'up' : 'nt');
+  const delta = (c) =>
+    c.replace(/([−-]\s?\d+(?:\.\d+)?\s?%)/g, '<span class="dn">$1</span>').replace(/(\+\s?\d+(?:\.\d+)?\s?%)/g, '<span class="up">$1</span>');
+  function md(s) {
+    const math = [];
+    s = String(s).replace(/\$([^$]+)\$/g, (_, m) => '\u0000' + (math.push(m) - 1) + '\u0000');
+    s = esc(s)
+      .replace(/`([^`]+)`/g, (_, c) => `<span class="t${/^--|^[^/]*_[^/]*$/.test(c) ? ' code' : ''}">${delta(c)}</span>`)
+      .replace(/\[\[([^\]]+)\]\]/g, (_, c) => `<span class="chip ${sign(c)}">${c}</span>`)
+      .replace(/\{\{(!?)([^}]+)\}\}/g, (_, o, c) => `<span class="m${o ? ' ours' : ''}">${c}</span>`)
+      .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
+      .replace(/(^|[^*\w])\*([^*\s][^*]*?)\*/g, '$1<em>$2</em>');
+    return s.replace(/\u0000(\d+)\u0000/g, (_, i) => `<span class="tex" data-tex="${esc(math[+i])}"></span>`);
+  }
+  function tex(root) {
+    for (const n of root.querySelectorAll('.tex:not([data-done])')) {
+      n.dataset.done = 1;
+      const src = n.dataset.tex;
+      if (window.katex) {
+        try {
+          window.katex.render(src, n, { displayMode: n.classList.contains('d'), throwOnError: false, strict: false, trust: true });
+          continue;
+        } catch (e) {
+          /* fall through to the source text */
+        }
+      }
+      n.textContent = src;
+      n.style.fontFamily = 'var(--mono)';
+    }
+  }
+  function table(t) {
+    const head = t.head ? `<tr>${t.head.map((h) => `<th>${md(h)}</th>`).join('')}</tr>` : '';
+    const body = t.rows
+      .map((r) => {
+        if (r.grp) return `<tr class="grp"><td colspan="${t.head.length}">${md(r.grp)}</td></tr>`;
+        const cells = r.cells || r;
+        return `<tr class="${r.ours ? 'ours' : ''}">${cells.map((c) => `<td>${md(c)}</td>`).join('')}</tr>`;
+      })
+      .join('');
+    return `<table class="ab ${t.cls || ''}">${head}${body}</table>`;
+  }
+  function block(b) {
+    let h = '';
+    if (b.math) h = `<div class="eq ${b.cls || ''}"><span class="tex d" data-tex="${esc(b.math)}"></span></div>`;
+    else if (b.say) h = `<p class="say">${md(b.say)}</p>`;
+    else if (b.table) h = table(b.table);
+    else if (b.cap) h = `<p class="cap">${md(b.cap)}</p>`;
+    else if (b.kv) h = `<div class="kv">${b.kv.map(md).join('')}</div>`;
+    else if (b.html) h = b.html;
+    return `<div class="blk" data-at="${b.at || 0}">${h}</div>`;
+  }
+
+  const slides = [];
+  const add = (s) => slides.push(s);
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let deck, cur = -1, t0 = 0, raf = 0, settleTimer = 0, navTarget = -1;
+
+  function build() {
+    deck = document.getElementById('deck');
+    slides.forEach((s, i) => {
+      const sec = document.createElement('section');
+      sec.className = 'slide';
+      sec.id = 's' + s.id;
+      sec.setAttribute('aria-label', `${s.num} ${s.title.replace(/`/g, '')}`);
+      const st = document.createElement('div');
+      st.className = 'stage lay-' + (s.layout || 'split') + (s.wide ? ' wide' : '');
+      st.innerHTML = `<header class="hd"><span class="n">${s.num}</span><div><h2>${md(s.title)}</h2>${s.sub ? `<p>${md(s.sub)}</p>` : ''}</div></header>`;
+      if (s.visual) {
+        const lf = document.createElement('div');
+        lf.className = 'lf';
+        const v = s.visual;
+        if (s.layout === 'solo') Object.assign(lf.style, { left: `${(1600 - (v.w || 780)) / 2}px`, top: '140px', width: `${v.w}px`, height: `${v.h || 640}px` });
+        const svg = el('svg', { viewBox: `0 0 ${v.w || 780} ${v.h || 640}`, role: 'img', 'aria-label': s.alt || s.title }, lf);
+        lf.insertAdjacentHTML(
+          'beforeend',
+          '<button class="rp" type="button" aria-label="Replay the animation"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 8a5.5 5.5 0 1 0 1.6-3.9M2.5 2.5v3h3"/></svg></button>',
+        );
+        lf.querySelector('.rp').addEventListener('click', () => replay());
+        st.appendChild(lf);
+        s.S = v.setup(svg) || {};
+      }
+      const box = document.createElement('div');
+      box.className = s.layout === 'center' ? 'ct' : s.layout === 'cards' ? 'cards' : 'rt';
+      box.innerHTML = (s.right || []).map(block).join('');
+      st.appendChild(box);
+      sec.appendChild(st);
+      deck.appendChild(sec);
+      tex(st);
+      if (s.after) s.after(st);
+      s.blocks = [...st.querySelectorAll('.blk')].map((n) => ({ n, at: +n.dataset.at }));
+      s.index = i;
+      reset(s);
+    });
+    const nav = document.getElementById('steps');
+    nav.innerHTML = STEPS.map((name, k) => {
+      const ids = slides.filter((s) => s.step === k + 1);
+      return `<div class="stp" data-step="${k + 1}" style="flex:${ids.length} 1 0"><b>Step ${k + 1} · ${name}</b><div class="ticks">${ids
+        .map((s) => `<button type="button" data-i="${s.index}" aria-label="${s.num} ${esc(s.title.replace(/`/g, ''))}"></button>`)
+        .join('')}</div></div>`;
+    }).join('');
+    nav.addEventListener('click', (e) => {
+      const b = e.target.closest('button[data-i]');
+      if (b) go(+b.dataset.i);
+    });
+    document.getElementById('bPrev').onclick = () => go(cur - 1);
+    document.getElementById('bNext').onclick = () => go(cur + 1);
+    document.getElementById('bFull').onclick = () => {
+      const d = document;
+      try {
+        const p = d.fullscreenElement ? d.exitFullscreen() : d.documentElement.requestFullscreen();
+        if (p && p.catch) p.catch(() => {});
+      } catch (e) {
+        /* the frame refuses full screen */
+      }
+    };
+  }
+
+  function reset(s) {
+    if (s.visual) s.visual.draw(reduced ? 1e6 : 0, s.S);
+    for (const b of s.blocks) {
+      b.on = reduced;
+      b.n.classList.toggle('on', reduced);
+    }
+  }
+  function frame(now) {
+    const s = slides[cur];
+    if (!s) return;
+    const T = Math.max(0, (now - t0) / 1000);
+    if (s.visual) s.visual.draw(T, s.S);
+    for (const b of s.blocks)
+      if (!b.on && T >= b.at) {
+        b.on = true;
+        b.n.classList.add('on');
+      }
+    if (T < (s.dur || 10) + 0.3 || (s.visual && s.visual.loop)) raf = requestAnimationFrame(frame);
+  }
+  function play(delay) {
+    cancelAnimationFrame(raf);
+    const s = slides[cur];
+    reset(s);
+    if (reduced) return;
+    t0 = performance.now() + delay;
+    raf = requestAnimationFrame(frame);
+  }
+  function replay() {
+    play(0);
+  }
+  // Jump the current slide's clock to T seconds (used to check a frame).
+  function seek(T) {
+    t0 = performance.now() - T * 1000;
+    cancelAnimationFrame(raf);
+    raf = requestAnimationFrame(frame);
+  }
+  function activate(i, delay) {
+    cur = i;
+    play(delay);
+    const s = slides[i];
+    document.getElementById('num').textContent = `${i + 1} / ${slides.length}`;
+    for (const b of document.querySelectorAll('.ticks button')) {
+      const k = +b.dataset.i;
+      b.classList.toggle('cur', k === i);
+      b.classList.toggle('seen', k < i);
+      if (k === i) b.setAttribute('aria-current', 'step');
+      else b.removeAttribute('aria-current');
+    }
+    for (const g of document.querySelectorAll('.stp')) g.classList.toggle('cur', +g.dataset.step === s.step);
+    try {
+      history.replaceState(null, '', '#s' + s.id);
+    } catch (e) {
+      /* the frame may refuse it */
+    }
+  }
+  function go(i, instant) {
+    i = clamp(i, 0, slides.length - 1);
+    if (i === cur && !instant) return;
+    navTarget = i;
+    activate(i, instant || reduced ? 0 : 260);
+    deck.scrollTo({ left: i * deck.clientWidth, behavior: instant || reduced ? 'auto' : 'smooth' });
+  }
+  function settle() {
+    const i = Math.round(deck.scrollLeft / deck.clientWidth);
+    if (navTarget >= 0 && i !== navTarget) return; // a keyboard move is still running
+    navTarget = -1;
+    if (i !== cur) activate(i, 0);
+    for (const s of slides) if (s.index !== cur) reset(s);
+  }
+  function fit() {
+    const k = Math.min(innerWidth / 1600, innerHeight / 900);
+    document.documentElement.style.setProperty('--k', k.toFixed(5));
+    if (cur >= 0) deck.scrollTo({ left: cur * deck.clientWidth, behavior: 'auto' });
+  }
+  function fromHash() {
+    const id = location.hash.replace(/^#s/, '');
+    const i = slides.findIndex((s) => s.id === id);
+    return i < 0 ? 0 : i;
+  }
+  function start() {
+    build();
+    fit();
+    addEventListener('resize', fit);
+    deck.addEventListener(
+      'scroll',
+      () => {
+        clearTimeout(settleTimer);
+        settleTimer = setTimeout(settle, 110);
+      },
+      { passive: true },
+    );
+    addEventListener('keydown', (e) => {
+      if (e.altKey || e.ctrlKey || e.metaKey) return;
+      const k = e.key;
+      if (k === 'ArrowRight' || k === 'PageDown' || k === ' ') go(cur + 1);
+      else if (k === 'ArrowLeft' || k === 'PageUp') go(cur - 1);
+      else if (k === 'Home') go(0);
+      else if (k === 'End') go(slides.length - 1);
+      else if (k === 'r' || k === 'R') replay();
+      else return;
+      e.preventDefault();
+    });
+    addEventListener('hashchange', () => {
+      const i = fromHash();
+      if (i !== cur) go(i);
+    });
+    go(fromHash(), true);
+    deck.focus({ preventScroll: true });
+  }
+
+  return { C, E, P, clamp, lerp, el, set, tx, op, mv, line, smooth, pen, ink, rng, gauss, hatch, md, esc, add, start, slides, go: (i) => go(i, true), seek };
+})();
+</script>
+<script>
+{
+  const { C, E, P, el, set, tx, op } = D;
+  // Observations per family (exact, from the footer audit), largest first.
+  const rows = [
+    ['cmip6', 104.59e9],
+    ['era5', 96.61e9],
+    ['buildings_900k', 15.73e9],
+    ['largest', 4.45e9],
+    ['borg_cluster_data', 1.09e9],
+    ['azure_vm_traces', 0.88e9],
+    ['residential_load_power', 0.44e9],
+    ['residential_pv_power', 0.38e9],
+    ['extended_web_traffic', 0.37e9],
+    ['Q-TRAFFIC', 0.26e9],
+    ['77 other families', 1.33e9],
+  ];
+  const X0 = 214, XW = 470, LO = 5, HI = 12, Y0 = 24, RH = 45;
+  const lx = (v) => X0 + ((Math.log10(v) - LO) / (HI - LO)) * XW;
+
+  D.add({
+    id: '1-1',
+    step: 1,
+    num: '1.1',
+    title: 'Data Audit, Stratified Sampling & Temperature Weighting',
+    dur: 5,
+    visual: {
+      setup(svg) {
+        const S = { bars: [] };
+        S.grid = el('g', null, svg);
+        ['100 K', '1 M', '10 M', '100 M', '1 B', '10 B', '100 B', '1 T'].forEach((name, i) => {
+          const x = X0 + (i / 7) * XW;
+          el('line', { x1: x, x2: x, y1: Y0 - 8, y2: Y0 + 12 * RH - 10, stroke: C.hair }, S.grid);
+          tx(S.grid, x, Y0 + 12 * RH + 10, name, { class: 'lbs', 'text-anchor': 'middle' });
+        });
+        rows.forEach(([name, v], i) => {
+          const y = Y0 + i * RH;
+          const g = el('g', null, svg);
+          tx(g, 0, y + 18, name, { 'font-size': 15, fill: i < 2 ? C.ink : C.ink2, 'font-weight': i < 2 ? 700 : 400 });
+          const r = el('rect', { x: X0, y: y + 2, width: 0, height: 22, rx: 3, fill: i < 2 ? C.ink2 : C.soft }, g);
+          const t = tx(g, 0, y + 18, (v / 1e9).toFixed(2) + ' B', { 'font-size': 14, fill: i < 2 ? C.ink : C.mute, 'font-weight': i < 2 ? 700 : 500, 'paint-order': 'stroke', stroke: '#fff', 'stroke-width': 6 });
+          S.bars.push({ g, r, t, w: lx(v) - X0 });
+        });
+        const ye = Y0 + 11 * RH;
+        S.econ = el('g', null, svg);
+        tx(S.econ, 0, ye + 18, 'Econ/Fin, 17 families', { 'font-size': 15, fill: C.verm, 'font-weight': 700 });
+        S.econBar = el('rect', { x: X0, y: ye + 2, width: 0, height: 22, rx: 3, fill: C.verm }, S.econ);
+        tx(S.econ, lx(0.93e6) + 10, ye + 18, '0.93 M', { 'font-size': 14, fill: C.verm, 'font-weight': 700 });
+        S.arrow = el('g', null, svg);
+        svg.insertBefore(S.arrow, svg.firstChild.nextSibling);
+        const ax1 = lx(0.93e6) + 74, ax2 = lx(104.59e9);
+        el('path', { d: `M${ax1} ${ye + 13}H${ax2 - 2}M${ax2 - 9} ${ye + 7}L${ax2} ${ye + 13}L${ax2 - 9} ${ye + 19}`, stroke: C.verm, 'stroke-width': 1.6, fill: 'none' }, S.arrow);
+        el('path', { d: `M${ax2} ${ye + 13}V${Y0 + 26}`, stroke: C.verm, 'stroke-width': 1.2, 'stroke-dasharray': '3 4', fill: 'none' }, S.arrow);
+        tx(S.arrow, (ax1 + ax2) / 2 + 20, ye + 2, '× 112,000', { 'text-anchor': 'middle', fill: C.verm, 'font-size': 16, 'font-weight': 700 });
+        return S;
+      },
+      draw(T, S) {
+        op(S.grid, P(T, 0, 0.6));
+        S.bars.forEach((b, i) => {
+          const p = P(T, 0.2 + i * 0.13, 1.2 + i * 0.13, E.quint);
+          set(b.r, { width: Math.max(0, b.w * p).toFixed(1) });
+          set(b.t, { x: (X0 + b.w * p + 10).toFixed(1) });
+          op(b.t, P(T, 0.7 + i * 0.13, 1.2 + i * 0.13));
+          op(b.g, P(T, 0.1 + i * 0.13, 0.4 + i * 0.13));
+        });
+        op(S.econ, P(T, 2.2, 2.5));
+        set(S.econBar, { width: ((lx(0.93e6) - X0) * P(T, 2.3, 2.8)).toFixed(1) });
+        op(S.arrow, P(T, 2.9, 3.5));
+      },
+    },
+    right: [
+      { math: 'p(\\text{family } i) \\propto N_i^{0.5} = \\sqrt{N_i} \\iff w(\\text{point} \\in i) \\propto \\frac{1}{\\sqrt{N_i}}', at: 0.1 },
+      { say: '`cmip6` + `era5` + `buildings_900k` = `96%`, and `Econ/Fin` + `Healthcare` < `0.002%`.', at: 0.6 },
+      { say: 'Cap at `3M` per source for M5, `15M` per source for L4.', at: 2.4 },
+      { say: 'Per-point sampling $\\propto 1/\\sqrt{N}$.', at: 3.2 },
+    ],
+  });
+}
+</script>
+<script>
+{
+  const { C, E, P, el, set, tx, op, mv, line, smooth, pen, ink, rng, gauss, clamp } = D;
+  const r = rng(7);
+  const N = 36, SPIKE = 27, GAP = 19;
+  const vals = Array.from({ length: N }, (_, t) => 1.15 + 1.05 * Math.sin((2 * Math.PI * t) / 12 + 0.3) + 0.16 * gauss(r));
+  vals[SPIKE] = 12.4;
+  vals[GAP] = NaN;
+  const bin = (v) => clamp(Math.floor(((v + 10) / 20) * 512), 0, 511);
+  const mid = (b) => -10 + ((b + 0.5) * 20) / 512;
+  const X = (t) => 118 + t * 13.4;
+  const Y = (v) => 40 + ((4 - v) / 6) * 260;
+  const YR = (v) => 40 + ((10 - v) / 20) * 260;
+  // Forecast distribution of the next value: softmax mass of each of the 512 bins.
+  const pdf = (v, m, s) => Math.exp(-0.5 * ((v - m) / s) ** 2) / s;
+  const mass = Array.from({ length: 512 }, (_, b) => 0.65 * pdf(mid(b), 1.85, 0.32) + 0.35 * pdf(mid(b), 2.55, 0.22));
+  const tot = mass.reduce((a, b) => a + b, 0);
+  for (let b = 0; b < 512; b++) mass[b] /= tot;
+  const B0 = bin(0.6), B1 = bin(3.4);
+  const HX = 190, HW = 590, HB = 560, HH = 118;
+  const bw = HW / (B1 - B0 + 1);
+  const pmax = Math.max(...mass);
+  const cdf = [];
+  mass.reduce((a, m, b) => (cdf[b] = a + m), 0);
+  const qbin = (q) => cdf.findIndex((c) => c >= q);
+  const TRUE = bin(2.12);
+
+  D.add({
+    id: '1-2',
+    step: 1,
+    num: '1.2',
+    title: '`Bins → Bins`',
+    sub: 'Discrete Tokenization, Chronos v1 Style',
+    dur: 10,
+    visual: {
+      setup(svg) {
+        const S = {};
+        // Ruler: the whole [−10, 10] range with its 512 bins.
+        S.ruler = el('g', null, svg);
+        el('rect', { x: 22, y: YR(10), width: 18, height: YR(-10) - YR(10), fill: C.hair }, S.ruler);
+        let d = '';
+        for (let b = 0; b <= 512; b += 2) d += `M22 ${(YR(-10 + (b * 20) / 512)).toFixed(2)}h18`;
+        el('path', { d, stroke: C.faint, 'stroke-width': 0.4 }, S.ruler);
+        tx(S.ruler, 16, YR(10) + 4, '+10', { class: 'lbs', 'text-anchor': 'end' });
+        tx(S.ruler, 16, YR(0) + 4, '0', { class: 'lbs', 'text-anchor': 'end' });
+        tx(S.ruler, 16, YR(-10) + 4, '−10', { class: 'lbs', 'text-anchor': 'end' });
+        el('rect', { x: 20, y: YR(4), width: 22, height: YR(-2) - YR(4), fill: 'none', stroke: C.indigo, 'stroke-width': 1.5 }, S.ruler);
+        el('path', { d: `M42 ${YR(4)}L112 40M42 ${YR(-2)}L112 300`, stroke: C.indigoM, 'stroke-width': 1, fill: 'none' }, S.ruler);
+        // Main plot: values in [−2, 4], bin edges every 0.039.
+        S.frame = el('rect', { x: 112, y: 40, width: 486, height: 260, fill: '#fff', stroke: C.hair }, svg);
+        S.bins = el('g', null, svg);
+        let e = '';
+        for (let b = bin(-2); b <= bin(4) + 1; b++) {
+          const y = Y(-10 + (b * 20) / 512);
+          if (y >= 40 && y <= 300) e += `M112 ${y.toFixed(2)}h486`;
+        }
+        el('path', { d: e, stroke: C.indigoM, 'stroke-width': 0.6, opacity: 0.55 }, S.bins);
+        const segs = [[]];
+        vals.forEach((v, t) => {
+          if (Number.isNaN(v)) segs.push([]);
+          else if (t !== SPIKE) segs[segs.length - 1].push([X(t), Y(v)]);
+          else segs.push([]);
+        });
+        S.lines = segs.filter((s) => s.length > 1).map((s) => pen(el('path', { d: smooth(s), fill: 'none', stroke: C.ink, 'stroke-width': 2, 'stroke-linecap': 'round' }, svg)));
+        // Spike: climbs above +10, then clips to bin 511.
+        S.spike = el('g', null, svg);
+        el('path', { d: `M${X(SPIKE - 1)} ${Y(vals[SPIKE - 1])}L${X(SPIKE)} 40M${X(SPIKE)} 40L${X(SPIKE + 1)} ${Y(vals[SPIKE + 1])}`, stroke: C.ink, 'stroke-width': 2, fill: 'none', 'stroke-dasharray': '2 3' }, S.spike);
+        tx(S.spike, X(SPIKE) - 8, 58, 'clipped at +10', { fill: C.verm, 'font-size': 12.5, 'font-weight': 600, 'text-anchor': 'end' });
+        S.dot = el('circle', { cx: 31, cy: YR(10), r: 5, fill: C.verm }, svg);
+        S.nan = tx(svg, X(GAP), Y(-1.4), 'NaN', { 'text-anchor': 'middle', class: 'lbs', fill: C.mute });
+        S.pts = vals.map((v, t) => (Number.isNaN(v) || t === SPIKE ? null : el('circle', { cx: X(t), cy: Y(v), r: 2.6, fill: C.ink }, svg)));
+        // Zoom inset on one step: about 8 bins tall.
+        // Among the three flattest steps on the right side, the one farthest from its bin centre.
+        const cand = [29, 30, 31, 32, 33, 34].sort((a, b) => Math.abs(vals[a + 1] - vals[a - 1]) - Math.abs(vals[b + 1] - vals[b - 1])).slice(0, 3);
+        const K = cand.sort((a, b) => Math.abs(vals[b] - mid(bin(vals[b]))) - Math.abs(vals[a] - mid(bin(vals[a]))))[0];
+        const ta = K - 0.45, tb = K + 0.45, vlo = vals[K] - 0.13, vhi = vals[K] + 0.13;
+        S.src = el('rect', { x: X(ta), y: Y(vhi), width: X(tb) - X(ta), height: Y(vlo) - Y(vhi), fill: 'none', stroke: C.verm, 'stroke-width': 1.3 }, svg);
+        S.inset = el('g', null, svg);
+        const IX = 618, IY = 40, IW = 162, IH = 190;
+        const ix = (t) => IX + ((t - ta) / (tb - ta)) * IW;
+        const iy = (v) => IY + ((vhi - v) / (vhi - vlo)) * IH;
+        const clip = el('clipPath', { id: 'c12' }, el('defs', null, svg));
+        el('rect', { x: IX, y: IY, width: IW, height: IH }, clip);
+        el('rect', { x: IX, y: IY, width: IW, height: IH, fill: '#fff', stroke: C.verm, 'stroke-width': 1.3 }, S.inset);
+        const inner = el('g', { 'clip-path': 'url(#c12)' }, S.inset);
+        let g = '';
+        for (let b = bin(vlo) - 1; b <= bin(vhi) + 2; b++) g += `M${IX} ${iy(-10 + (b * 20) / 512).toFixed(2)}h${IW}`;
+        el('path', { d: g, stroke: C.indigoM, 'stroke-width': 1 }, inner);
+        const curve = [];
+        for (let k = 0; k <= 40; k++) {
+          const t = ta - 0.3 + ((tb - ta + 0.6) * k) / 40;
+          const i0 = Math.floor(t), fr = t - i0;
+          const v = vals[i0] + (vals[Math.min(i0 + 1, N - 1)] - vals[i0]) * (fr * fr * (3 - 2 * fr));
+          curve.push([ix(t), iy(v)]);
+        }
+        el('path', { d: smooth(curve), stroke: C.ink, 'stroke-width': 1.8, fill: 'none' }, inner);
+        S.err = el('g', null, inner);
+        const q = mid(bin(vals[K]));
+        el('rect', { x: ix(K) - 7, y: Math.min(iy(vals[K]), iy(q)), width: 14, height: Math.abs(iy(q) - iy(vals[K])), fill: C.vermL }, S.err);
+        el('line', { x1: ix(K) - 30, x2: ix(K) + 30, y1: iy(q), y2: iy(q), stroke: C.verm, 'stroke-width': 3 }, S.err);
+        el('circle', { cx: ix(K), cy: iy(vals[K]), r: 4, fill: C.ink }, S.err);
+        tx(S.err, ix(K) + 34, iy(q) + 4, `bin ${bin(vals[K])}`, { 'font-size': 12, fill: C.verm, 'font-weight': 600 });
+        tx(S.inset, IX + IW / 2, IY + IH + 18, 'rounding error', { 'text-anchor': 'middle', fill: C.verm, 'font-size': 12.5, 'font-weight': 600 });
+        S.cx = el('path', { d: `M${X(tb)} ${Y(vhi)}L${IX} ${IY}M${X(tb)} ${Y(vlo)}L${IX} ${IY + IH}`, stroke: C.vermM, 'stroke-width': 1, fill: 'none' }, svg);
+        // Token ids.
+        S.chips = [];
+        const ids = [];
+        for (let t = 0; t < 13; t++) ids.push([t, Number.isNaN(vals[t]) ? 512 : bin(vals[t])]);
+        ids.push(['…', '…'], [SPIKE, 511], [GAP, 512]);
+        ids.forEach(([t, id], k) => {
+          const x = k * 48.5;
+          const g2 = el('g', null, svg);
+          const col = t === SPIKE ? C.verm : t === GAP ? C.mute : t === '…' ? 'none' : C.indigo;
+          if (t !== '…') el('rect', { x, y: 340, width: 44, height: 26, rx: 6, fill: t === SPIKE ? C.vermL : t === GAP ? C.wash : C.indigoL }, g2);
+          tx(g2, x + 22, 358, String(id), { 'text-anchor': 'middle', class: 'mono', fill: col === 'none' ? C.mute : col, 'font-weight': 600 });
+          if (t === GAP || t === SPIKE) tx(g2, x + 22, 384, t === GAP ? 'NaN' : 'clip', { 'text-anchor': 'middle', class: 'lbs' });
+          S.chips.push({ g: g2, t });
+        });
+        // Model and output distribution.
+        S.arrowDown = el('path', { d: 'M75 370V428M69 421l6 7 6-7', stroke: C.faint, 'stroke-width': 1.5, fill: 'none' }, svg);
+        S.box = el('g', null, svg);
+        el('rect', { x: 0, y: 432, width: 150, height: 118, rx: 14, fill: C.ink }, S.box);
+        tx(S.box, 75, 497, 'Transformer', { 'text-anchor': 'middle', fill: '#fff', 'font-size': 16, 'font-weight': 600 });
+        S.arrowR = el('path', { d: 'M156 491H182M175 485l7 6-7 6', stroke: C.faint, 'stroke-width': 1.5, fill: 'none' }, svg);
+        S.bars = [];
+        for (let b = B0; b <= B1; b++) {
+          const h = (mass[b] / pmax) * HH;
+          const x = HX + (b - B0) * bw;
+          S.bars.push({ r: el('rect', { x: x + 0.6, y: HB, width: bw - 1.2, height: 0, fill: b === TRUE ? C.verm : C.indigoM }, svg), h, b });
+        }
+        el('line', { x1: HX, x2: HX + HW, y1: HB + 0.5, y2: HB + 0.5, stroke: C.soft }, svg);
+        const cpts = [];
+        for (let b = B0; b <= B1; b++) cpts.push([HX + (b - B0 + 1) * bw, HB - cdf[b] * HH]);
+        S.cdf = pen(el('path', { d: line([[HX, HB - cdf[B0 - 1] * HH], ...cpts]), stroke: C.ink, 'stroke-width': 1.8, fill: 'none' }, svg));
+        S.cdfL = tx(svg, HX + HW - 2, HB - HH + 16, 'CDF', { 'text-anchor': 'end', class: 'lbs', fill: C.ink, 'font-weight': 600 });
+        S.q = [0.1, 0.5, 0.9].map((q) => {
+          const b = qbin(q);
+          const x = HX + (b - B0 + 0.5) * bw;
+          const g3 = el('g', null, svg);
+          el('line', { x1: x, x2: x, y1: HB - q * HH, y2: HB + 6, stroke: C.ink2, 'stroke-width': 1.2, 'stroke-dasharray': '3 3' }, g3);
+          el('line', { x1: HX, x2: x, y1: HB - q * HH, y2: HB - q * HH, stroke: C.soft, 'stroke-width': 1, 'stroke-dasharray': '2 3' }, g3);
+          tx(g3, x, HB + 20, `q${q * 100}`, { 'text-anchor': 'middle', 'font-size': 12.5, 'font-weight': 600, fill: C.ink });
+          return g3;
+        });
+        const xt = HX + (TRUE - B0 + 0.5) * bw;
+        S.ce = el('g', null, svg);
+        const yt = HB - (mass[TRUE] / pmax) * HH;
+        el('path', { d: `M${xt} ${yt - 4}V${HB - HH - 12}`, stroke: C.verm, 'stroke-width': 1.2, fill: 'none' }, S.ce);
+        tx(S.ce, xt, HB - HH - 18, 'true bin', { fill: C.verm, 'font-size': 13, 'font-weight': 600, 'text-anchor': 'middle' });
+        // The whole 512-bin support, with hard walls at ±10.
+        S.strip = el('g', null, svg);
+        const SY = 598;
+        el('rect', { x: HX, y: SY, width: HW, height: 12, fill: C.wash }, S.strip);
+        let m = `M${HX} ${SY + 12}`;
+        for (let b = 0; b < 512; b++) m += `L${(HX + ((b + 0.5) / 512) * HW).toFixed(1)} ${(SY + 12 - (mass[b] / pmax) * 12).toFixed(1)}`;
+        el('path', { d: m + `L${HX + HW} ${SY + 12}Z`, fill: C.indigo }, S.strip);
+        el('rect', { x: HX + (B0 / 512) * HW, y: SY - 2, width: ((B1 - B0 + 1) / 512) * HW, height: 16, fill: 'none', stroke: C.indigo }, S.strip);
+        el('path', { d: `M${HX} ${SY - 6}v24M${HX + HW} ${SY - 6}v24`, stroke: C.verm, 'stroke-width': 2.5 }, S.strip);
+        tx(S.strip, HX, SY + 32, '−10', { class: 'lbs' });
+        tx(S.strip, HX + HW, SY + 32, '+10', { class: 'lbs', 'text-anchor': 'end', fill: C.verm });
+        return S;
+      },
+      draw(T, S) {
+        op(S.ruler, P(T, 0, 0.5));
+        S.lines.forEach((n, i) => ink(n, P(T, 0.2 + i * 0.25, 1.3 + i * 0.25, E.io)));
+        S.pts.forEach((n, t) => n && op(n, P(T, 0.3 + t * 0.03, 0.5 + t * 0.03)));
+        op(S.bins, P(T, 1.3, 2.1));
+        const z = P(T, 2.2, 3.1, E.io);
+        op(S.src, P(T, 2.0, 2.3));
+        op(S.cx, z);
+        op(S.inset, z);
+        op(S.err, P(T, 2.9, 3.5));
+        op(S.spike, P(T, 3.4, 3.8));
+        const up = P(T, 3.4, 3.9, E.out), down = P(T, 4.0, 4.5, E.back);
+        set(S.dot, { cy: (YR(10) - 30 * up + 30 * down).toFixed(1) });
+        op(S.dot, P(T, 3.3, 3.5));
+        op(S.nan, P(T, 1.4, 1.9));
+        S.chips.forEach((c, k) => {
+          const p = P(T, 4.4 + k * 0.08, 4.7 + k * 0.08, E.back);
+          op(c.g, P(T, 4.4 + k * 0.08, 4.6 + k * 0.08));
+          mv(c.g, 0, 8 * (1 - p));
+        });
+        op(S.arrowDown, P(T, 5.8, 6.1));
+        op(S.box, P(T, 5.9, 6.3));
+        op(S.arrowR, P(T, 6.2, 6.5));
+        S.bars.forEach((b, k) => {
+          const p = P(T, 6.3 + k * 0.012, 6.9 + k * 0.012, E.quint);
+          set(b.r, { y: (HB - b.h * p).toFixed(1), height: (b.h * p).toFixed(1) });
+        });
+        op(S.strip, P(T, 7.0, 7.5));
+        ink(S.cdf, P(T, 7.4, 8.3, E.io));
+        op(S.cdfL, P(T, 8.0, 8.4));
+        S.q.forEach((g, i) => op(g, P(T, 8.1 + i * 0.2, 8.5 + i * 0.2)));
+        op(S.ce, P(T, 8.9, 9.4));
+      },
+    },
+    right: [
+      { math: 'b_t = \\operatorname{clip}\\!\\left(\\left\\lfloor \\frac{\\tilde{x}_t + 10}{20} \\cdot 512 \\right\\rfloor,\\, 0,\\, 511\\right), \\qquad \\mathcal{L}_{\\text{CE}} = -\\log P_\\theta(b_t \\mid x_{<t})', at: 0.1 },
+      {
+        table: {
+          head: ['5.6M · 8k steps · clean data · zero synth', 'CRPS', 'MASE', '`10min`', '`M`'],
+          rows: [
+            ['{{M4 · Patch→Q}}', '**0.664**', '**0.956**', '**0.618**', '**0.863**'],
+            ['{{M7 · Bins→Bins}}', '0.679 [[+2.3 %]]', '1.005', '0.683', '0.956'],
+          ],
+        },
+        at: 0.4,
+      },
+      { say: 'Quantizes normalized values in `[-10, 10]` into `512` discrete bins trained with Cross-Entropy.', at: 1.5 },
+    ],
+  });
+}
+</script>
+<script>
+{
+  const { C, E, P, el, set, tx, op, mv, line, smooth, pen, ink, rng, gauss, lerp } = D;
+  const r = rng(11);
+  const N = 96, PS = 16, GAP = [37, 38, 39];
+  const raw = Array.from({ length: N }, (_, t) => 230 + 34 * Math.sin((2 * Math.PI * t) / 24) + 12 * Math.sin((2 * Math.PI * t) / 9 + 1) + 6 * gauss(r));
+  const obs = raw.filter((_, t) => !GAP.includes(t));
+  const mu = obs.reduce((a, b) => a + b, 0) / obs.length;
+  const sd = Math.sqrt(obs.reduce((a, b) => a + (b - mu) ** 2, 0) / obs.length);
+  const X = (t) => 52 + t * 5.4;
+  const Y = (v) => 120 - ((v - mu) / sd) * 30;
+  // Forecast: 9 quantiles over 48 future steps, and the truth.
+  const H = 48;
+  const fut = Array.from({ length: H }, (_, k) => 230 + 34 * Math.sin((2 * Math.PI * (N + k)) / 24) + 12 * Math.sin((2 * Math.PI * (N + k)) / 9 + 1) + 6 * gauss(r));
+  const med = Array.from({ length: H }, (_, k) => 230 + 31 * Math.sin((2 * Math.PI * (N + k)) / 24 + 0.05) + 9 * Math.sin((2 * Math.PI * (N + k)) / 9 + 1.1));
+  const QS = [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9];
+  const zq = [-1.2816, -0.8416, -0.5244, -0.2533, 0, 0.2533, 0.5244, 0.8416, 1.2816];
+  const spread = (k) => 9 + 0.32 * k;
+  const FX = (k) => 232 + k * 5, FY = (v) => 545 - ((v - 230) / 34) * 40;
+
+  D.add({
+    id: '1-3',
+    step: 1,
+    num: '1.3',
+    title: '`Patch → Quantiles`',
+    sub: 'Continuous Patches + Pinball Loss',
+    dur: 11,
+    visual: {
+      setup(svg) {
+        const S = {};
+        S.band = el('rect', { x: 52, y: Y(mu + sd), width: X(N - 1) - 52, height: Y(mu - sd) - Y(mu + sd), fill: C.indigoL, opacity: 0 }, svg);
+        S.mu = el('line', { x1: 52, x2: X(N - 1), y1: Y(mu), y2: Y(mu), stroke: C.indigo, 'stroke-width': 1.2, 'stroke-dasharray': '4 4' }, svg);
+        S.ticksRaw = el('g', null, svg);
+        S.ticksZ = el('g', null, svg);
+        for (const k of [-1, 0, 1]) {
+          tx(S.ticksRaw, 40, Y(mu + k * sd) + 4, Math.round(mu + k * sd).toString(), { class: 'lbs', 'text-anchor': 'end' });
+          tx(S.ticksZ, 40, Y(mu + k * sd) + 4, k === 0 ? '0' : k > 0 ? '+1' : '−1', { class: 'lbs', 'text-anchor': 'end', fill: C.indigo, 'font-weight': 600 });
+        }
+        S.muL = tx(svg, X(N - 1) + 6, Y(mu) + 4, 'μ', { class: 'lb', fill: C.indigo });
+        S.sdL = tx(svg, X(N - 1) + 6, Y(mu + sd) + 4, '+σ', { class: 'lbs', fill: C.indigo });
+        S.zL = tx(svg, X(N - 1), 24, 'z = (x − μ) / σ', { class: 'lbs', 'text-anchor': 'end', fill: C.indigo, 'font-weight': 600 });
+        const segs = [[], []];
+        raw.forEach((v, t) => {
+          if (GAP.includes(t)) return;
+          segs[t < GAP[0] ? 0 : 1].push([X(t), Y(v)]);
+        });
+        S.lines = segs.map((s) => pen(el('path', { d: smooth(s), fill: 'none', stroke: C.ink, 'stroke-width': 2, 'stroke-linecap': 'round' }, svg)));
+        // Patch borders and the observed mask.
+        S.patches = [];
+        for (let p = 0; p < N / PS; p++) {
+          const g = el('g', null, svg);
+          const x0 = X(p * PS) - 2.7, x1 = X(p * PS + PS - 1) + 2.7;
+          el('rect', { x: x0, y: 42, width: x1 - x0, height: 156, rx: 6, fill: 'none', stroke: p % 2 ? C.indigoM : C.indigo, 'stroke-width': 1.3 }, g);
+          for (let t = p * PS; t < p * PS + PS; t++)
+            el('rect', { x: X(t) - 2.2, y: 205, width: 4.4, height: 10, fill: GAP.includes(t) ? C.hair : C.ink2 }, g);
+          S.patches.push(g);
+        }
+        S.maskL = tx(svg, 40, 214, 'mask', { class: 'lbs', 'text-anchor': 'end' });
+        S.gapL = tx(svg, X(38), 236, 'NaN', { class: 'lbs', 'text-anchor': 'middle' });
+        // Each patch lifts into one d_model vector through a residual MLP.
+        S.cols = [];
+        const shade = [C.indigoL, C.indigoM, C.indigo, '#818cf8', '#c7d2fe', C.indigoD];
+        for (let p = 0; p < N / PS; p++) {
+          const g = el('g', null, svg);
+          const cx = X(p * PS + PS / 2 - 0.5);
+          el('path', { d: `M${cx} 244V282`, stroke: C.soft, 'stroke-width': 1, 'stroke-dasharray': '2 3' }, g);
+          el('rect', { x: cx - 26, y: 284, width: 52, height: 22, rx: 6, fill: C.wash, stroke: C.hair }, g);
+          tx(g, cx, 299, 'MLP', { 'text-anchor': 'middle', 'font-size': 11.5, fill: C.mute, 'font-weight': 600 });
+          for (let k = 0; k < 10; k++) el('rect', { x: cx - 9, y: 314 + k * 9, width: 18, height: 8, rx: 1.5, fill: shade[(k * 7 + p * 3) % shade.length] }, g);
+          S.cols.push(g);
+        }
+        S.dl = tx(svg, X(N - 1) + 16, 360, 'd_model', { class: 'lbs', fill: C.indigo, 'font-weight': 600 });
+        S.nv = tx(svg, X(N - 1) + 16, 377, '', { class: 'lbs' });
+        // Forecast fan.
+        S.ctx = el('path', { d: smooth(raw.slice(N - 40).map((v, i) => [230 - (40 - i) * 5, FY(v)])), fill: 'none', stroke: C.ink, 'stroke-width': 2 }, svg);
+        el('line', { x1: 230, x2: 230, y1: 450, y2: 625, stroke: C.soft, 'stroke-dasharray': '3 3' }, svg);
+        S.bands = [];
+        const q = (i, k) => med[k] + zq[i] * spread(k);
+        for (let i = 0; i < 4; i++) {
+          const top = Array.from({ length: H }, (_, k) => [FX(k), FY(q(8 - i, k))]);
+          const bot = Array.from({ length: H }, (_, k) => [FX(k), FY(q(i, k))]).reverse();
+          S.bands.push(el('path', { d: line(top) + line(bot).replace('M', 'L') + 'Z', fill: C.indigo, opacity: 0 }, svg));
+        }
+        S.med = pen(el('path', { d: smooth(med.map((v, k) => [FX(k), FY(v)])), fill: 'none', stroke: C.indigoD, 'stroke-width': 2.2 }, svg));
+        S.qlab = el('g', null, svg);
+        [8, 4, 0].forEach((i) => tx(S.qlab, FX(H - 1) + 6, FY(q(i, H - 1)) + 4, `q${QS[i] * 100}`, { class: 'lbs', fill: C.indigoD, 'font-weight': 600 }));
+        S.truth = el('g', null, svg);
+        fut.forEach((v, k) => el('circle', { cx: FX(k), cy: FY(v), r: 2.3, fill: C.amber }, S.truth));
+        tx(S.truth, 236, 632, 'truth', { class: 'lbs', fill: C.amberD, 'font-weight': 600 });
+        tx(svg, 224, 632, 'context', { class: 'lbs', 'text-anchor': 'end' });
+        // Pinball loss for q = 0.9.
+        S.pin = el('g', null, svg);
+        const PX = 655, PY = 600, PU = 52;
+        const pu = (u) => PX + u * PU, pl = (l) => PY - l * 120;
+        el('line', { x1: pu(-2), x2: pu(2), y1: PY, y2: PY, stroke: C.soft }, S.pin);
+        el('line', { x1: PX, x2: PX, y1: PY + 4, y2: 446, stroke: C.soft }, S.pin);
+        el('path', { d: line([[pu(-2), pl(0.5 * 2)], [PX, PY], [pu(2), pl(0.5 * 2)]]), stroke: C.faint, 'stroke-width': 1.4, fill: 'none', 'stroke-dasharray': '4 3' }, S.pin);
+        S.pinQ = pen(el('path', { d: line([[pu(-2), pl(0.1 * 2)], [PX, PY], [pu(1.25), pl(0.9 * 1.25)]]), stroke: C.verm, 'stroke-width': 2.4, fill: 'none' }, S.pin));
+        tx(S.pin, pu(1.25) + 4, pl(0.9 * 1.25) + 4, 'q = 0.9', { fill: C.verm, 'font-size': 12.5, 'font-weight': 600 });
+        tx(S.pin, pu(-2), pl(1) - 6, 'q = 0.5', { class: 'lbs' });
+        tx(S.pin, pu(0.62), PY + 18, '×0.9', { class: 'lbs', 'text-anchor': 'middle', fill: C.verm });
+        tx(S.pin, pu(-1.15), PY + 18, '×0.1', { class: 'lbs', 'text-anchor': 'middle' });
+        tx(S.pin, pu(2), PY + 34, 'y − ŷ', { class: 'lbs', 'text-anchor': 'end' });
+        S.nine = tx(S.pin, pu(1.62), 566, '9×', { 'font-size': 24, 'font-weight': 700, fill: C.verm, 'text-anchor': 'middle' });
+        S.dot = el('circle', { r: 5, fill: C.verm, stroke: '#fff', 'stroke-width': 2 }, S.pin);
+        S.bar = el('line', { stroke: C.verm, 'stroke-width': 1.4, 'stroke-dasharray': '2 2' }, S.pin);
+        S.pu = pu;
+        S.pl = pl;
+        return S;
+      },
+      draw(T, S) {
+        S.lines.forEach((n, i) => ink(n, P(T, 0.1 + i * 0.5, 1.2 + i * 0.5, E.io)));
+        op(S.ticksRaw, P(T, 0.2, 0.6) * (1 - P(T, 2.3, 2.8)));
+        op(S.band, 0.75 * P(T, 1.3, 1.9));
+        op(S.mu, P(T, 1.2, 1.7));
+        op(S.muL, P(T, 1.3, 1.8));
+        op(S.sdL, P(T, 1.5, 2.0));
+        op(S.ticksZ, P(T, 2.5, 3.0));
+        op(S.zL, P(T, 2.5, 3.0));
+        S.patches.forEach((g, i) => op(g, P(T, 3.0 + i * 0.12, 3.4 + i * 0.12)));
+        op(S.maskL, P(T, 3.2, 3.6));
+        op(S.gapL, P(T, 3.5, 3.9));
+        S.cols.forEach((g, i) => {
+          const p = P(T, 4.0 + i * 0.16, 4.7 + i * 0.16, E.back);
+          op(g, P(T, 4.0 + i * 0.16, 4.3 + i * 0.16));
+          mv(g, 0, -40 * (1 - p));
+        });
+        op(S.dl, P(T, 5.0, 5.4));
+        op(S.nv, P(T, 5.2, 5.6));
+        ink(S.med, P(T, 5.8, 6.6, E.io));
+        S.bands.forEach((b, i) => op(b, 0.16 * P(T, 6.2 + (3 - i) * 0.22, 6.7 + (3 - i) * 0.22)));
+        op(S.qlab, P(T, 7.0, 7.4));
+        op(S.truth, P(T, 7.3, 7.8));
+        op(S.pin, P(T, 7.9, 8.3));
+        ink(S.pinQ, P(T, 8.0, 8.8, E.io));
+        op(S.nine, P(T, 9.0, 9.4));
+        const live = P(T, 8.8, 9.0);
+        const u = 1.1 * Math.sin((T - 8.8) * 1.6);
+        const l = u >= 0 ? 0.9 * u : 0.1 * -u;
+        set(S.dot, { cx: S.pu(u).toFixed(1), cy: S.pl(l).toFixed(1) });
+        set(S.bar, { x1: S.pu(u).toFixed(1), x2: S.pu(u).toFixed(1), y1: S.pl(0), y2: S.pl(l).toFixed(1) });
+        op(S.dot, live);
+        op(S.bar, live);
+      },
+      loop: true,
+    },
+    right: [
+      {
+        math: '\\rho_q(y, \\hat{y}_q) = \\begin{cases} q\\,(y - \\hat{y}_q) & y \\ge \\hat{y}_q \\\\ (1 - q)\\,(\\hat{y}_q - y) & y < \\hat{y}_q \\end{cases} \\qquad \\text{CRPS} \\approx \\frac{2}{9} \\sum_{q \\in \\{0.1,\\dots,0.9\\}} \\frac{\\sum_t \\rho_q(y_t, \\hat{y}_{t,q})}{\\sum_t |y_t|}',
+        cls: 'sm',
+        at: 0.1,
+      },
+      { kv: ['{{!M4 · Patch→Q (clean anchor)}}', 'CRPS **0.664**', 'MASE **0.956**', '[[−52% vs MSE]]', '[[−6.1% vs Synth v1]]'], at: 0.4 },
+      { say: 'Maps continuous `(value, observed_mask)` patches straight into `d_model` via a Residual MLP.', at: 4.0 },
+      { say: 'Predicts 9 quantiles (`q10..q90`) directly with Pinball Loss, which directly optimizes CRPS (`q=0.5` recovers MAE; `q=0.9` penalizes underestimation `9×`).', at: 6.0 },
+    ],
+  });
+}
+</script>
+<script>
+{
+  D.add({
+    id: '1-4',
+    step: 1,
+    num: '1.4',
+    title: '`RoPE`',
+    sub: 'Rotary Position Embedding',
+    layout: 'center',
+    dur: 5,
+    right: [
+      { math: 'q_m = \\Pi_Q x_m, \\qquad k_n = \\Pi_K x_n, \\qquad v_n = \\Pi_V x_n \\qquad (x_m \\in \\mathbb{R}^{d},\\; \\Pi_Q^{(h)} \\in \\mathbb{R}^{d_h \\times d})', cls: 'big', at: 0.2 },
+      { math: 'q_m^{\\text{rot}} = R_m q_m, \\qquad k_n^{\\text{rot}} = R_n k_n \\qquad (v_n \\text{ unchanged})', cls: 'big', at: 0.9 },
+      { math: '\\langle R_m q_m,\\, R_n k_n \\rangle = q_m^\\top (R_m^\\top R_n) k_n = q_m^\\top \\htmlClass{hl}{R_{n - m}} k_n', cls: 'big', at: 1.6 },
+      {
+        table: {
+          head: ['Controlled Test (`5.6M`, `8k`)', 'Pair', 'CRPS (A → B)', 'Δ %', '`10min` CRPS'],
+          rows: [
+            ['`p=16` **without** RoPE (learned abs. pos)', '`M4 → M14`', '0.664 → 0.672', '[[+1.2 %]]', '0.618 → 0.603'],
+            ['`+ RoPE` (on `p=32`)', '`M4 → M21`', '0.664 → 0.641', '[[−3.5 %]]', '0.618 → 0.578 (`−6.5%`)'],
+            { cells: ['`p=16` **with** RoPE', '`M21 → M23`', '0.641 → 0.625', '[[−2.4 %]]', '0.578 → 0.467 (**`−19.2%`**)'], ours: true },
+          ],
+          cls: 'rope',
+        },
+        at: 2.6,
+      },
+      { say: 'Rotates `Q` and `K`.', at: 3.2 },
+      { say: 'The dot product depends strictly on relative distance `n − m`.', at: 3.6 },
+      { say: 'Unlocks finer patching: small patches `p=16` failed without RoPE (`M14: +1.2%`), but succeeded (`−2.4%`, `10min −19.2%`) once RoPE was added (`M23`).', at: 4.0 },
+    ],
+  });
+}
+</script>
+<script>
+{
+  const { C, E, P, el, set, tx, op, mv, smooth, pen, ink } = D;
+  const DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+  const sig = (t) => 0.8 * Math.sin((2 * Math.PI * t) / 40) + 0.3 * Math.sin((2 * Math.PI * t) / 11 + 0.7);
+  const TOKC = (k) => 280 + k * 38; // context token x
+  const SLOT = (k) => 474 + k * 37; // future slot x
+  const VEC = [C.amberM, C.amber, '#f8b84a', C.amberD, C.amberM, C.amber];
+
+  function matrix(svg, y0, causal) {
+    const L = { cells: [] };
+    tx(svg, 0, y0 + 16, causal ? 'Causal decoder' : 'Encoder + [MASK] tokens', { class: 'hd2' });
+    const ax = 52, ay = y0 + 46, cs = 22;
+    L.grid = el('g', null, svg);
+    DAYS.forEach((d, i) => {
+      tx(L.grid, ax - 8, ay + i * cs + 16, d, { class: 'lbs', 'text-anchor': 'end' });
+      tx(L.grid, ax + i * cs + cs / 2, ay - 8, d[0], { class: 'lbs', 'text-anchor': 'middle' });
+      for (let j = 0; j < 7; j++) {
+        el('rect', { x: ax + j * cs + 1, y: ay + i * cs + 1, width: cs - 2, height: cs - 2, rx: 3, fill: C.wash }, L.grid);
+        if (!causal || j <= i) L.cells.push({ n: el('rect', { x: ax + j * cs + 1, y: ay + i * cs + 1, width: cs - 2, height: cs - 2, rx: 3, fill: C.indigo, opacity: 0 }, svg), i, j });
+      }
+    });
+    L.tue = el('g', null, svg);
+    el('rect', { x: ax - 2, y: ay + cs - 2, width: 7 * cs + 4, height: cs + 4, rx: 5, fill: 'none', stroke: causal ? C.verm : C.emer, 'stroke-width': 2 }, L.tue);
+    if (causal) el('path', { d: `M${ax + 2 * cs + 6} ${ay + cs + 6}l10 10m0 -10l-10 10`, stroke: C.verm, 'stroke-width': 2.2 }, L.tue);
+    tx(L.tue, ax - 30, ay + 7 * cs + 24, causal ? 'Tue never sees Wed' : 'Tue sees Wed', { fill: causal ? C.verm : C.emer, 'font-size': 13.5, 'font-weight': 700 });
+    return L;
+  }
+
+  D.add({
+    id: '1-5',
+    step: 1,
+    num: '1.5',
+    title: '`Causal Decoder` vs `Encoder + Future Tokens [MASK]`',
+    dur: 8.5,
+    visual: {
+      setup(svg) {
+        const S = { A: matrix(svg, 0, true), B: matrix(svg, 336, false) };
+        // Causal: no future tokens; every token forecasts the 128 steps after its patch.
+        S.ctxA = el('g', null, svg);
+        for (let k = 0; k < 8; k++) el('rect', { x: TOKC(k), y: 150, width: 30, height: 30, rx: 6, fill: C.indigo }, S.ctxA);
+        S.none = el('g', null, svg);
+        el('rect', { x: 618, y: 150, width: 162, height: 30, rx: 6, fill: 'none', stroke: C.soft, 'stroke-width': 1.6, 'stroke-dasharray': '5 4' }, S.none);
+        tx(S.none, 699, 170, 'no future tokens', { 'text-anchor': 'middle', class: 'lbs' });
+        S.arcs = [];
+        for (let k = 0; k < 8; k++) {
+          const x = TOKC(k) + 15;
+          const g = el('g', null, svg);
+          el('path', { d: `M${x} 146C${x + 6} 112 ${x + 52} 104 ${x + 74} 118`, stroke: C.indigoM, 'stroke-width': 1.6, fill: 'none' }, g);
+          el('rect', { x: x + 62, y: 114, width: 34, height: 6, rx: 3, fill: C.amber }, g);
+          S.arcs.push(g);
+        }
+        S.arcL = tx(svg, 280, 88, 'each token → its next 128 steps', { 'font-size': 13.5, 'font-weight': 600, fill: C.ink2 });
+        // Encoder: 32 future slots start from one learned default embedding.
+        const y0 = 336;
+        S.ctxB = el('g', null, svg);
+        const ctxPts = Array.from({ length: 30 }, (_, i) => [280 + i * 5.6, y0 + 118 - sig(i) * 22]);
+        el('path', { d: smooth(ctxPts), stroke: C.ink, 'stroke-width': 1.8, fill: 'none' }, S.ctxB);
+        for (let k = 0; k < 5; k++) el('rect', { x: TOKC(k), y: y0 + 150, width: 30, height: 30, rx: 6, fill: C.indigo }, S.ctxB);
+        S.slots = [];
+        for (let k = 0; k < 8; k++) {
+          const g = el('g', null, svg);
+          const edge = el('rect', { x: SLOT(k), y: y0 + 150, width: 30, height: 30, rx: 6, fill: '#fff', stroke: C.amber, 'stroke-width': 1.6, 'stroke-dasharray': '4 3' }, g);
+          const fill = el('rect', { x: SLOT(k), y: y0 + 150, width: 30, height: 30, rx: 6, fill: C.amber, opacity: 0 }, g);
+          S.slots.push({ g, fill, edge });
+        }
+        S.vec = el('g', null, svg);
+        VEC.forEach((c, i) => el('rect', { x: 474 + i * 20, y: y0 + 44, width: 18, height: 18, rx: 3, fill: c }, S.vec));
+        tx(S.vec, 600, y0 + 58, 'default embedding', { 'font-size': 13.5, 'font-weight': 700, fill: C.amberD });
+        S.copies = [];
+        for (let k = 0; k < 8; k++) {
+          const g = el('g', { opacity: 0 }, svg);
+          VEC.forEach((c, i) => el('rect', { x: -15 + i * 5, y: -4, width: 4.5, height: 8, rx: 1, fill: c }, g));
+          S.copies.push(g);
+        }
+        S.same = tx(svg, 622, y0 + 202, '× 32 slots, same vector', { 'text-anchor': 'middle', class: 'lbs', fill: C.amberD, 'font-weight': 600 });
+        // The head reads each future token: 16 steps each.
+        S.out = [];
+        for (let k = 0; k < 8; k++) {
+          const pts = [];
+          for (let j = 0; j <= 6; j++) {
+            const t = 30 + k * 6 + j;
+            pts.push([SLOT(k) + 1 + j * 5.8, y0 + 118 - sig(t) * 22]);
+          }
+          S.out.push(pen(el('path', { d: smooth(pts), stroke: C.emer, 'stroke-width': 2.2, fill: 'none' }, svg)));
+        }
+        S.outL = tx(svg, 780, y0 + 96, '16 steps per token → H = 512', { 'text-anchor': 'end', 'font-size': 13.5, 'font-weight': 700, fill: C.emer });
+        return S;
+      },
+      draw(T, S) {
+        for (const L of [S.A, S.B]) {
+          op(L.grid, P(T, 0.1, 0.6));
+          L.cells.forEach((c) => op(c.n, 0.85 * P(T, 0.8 + (c.i + c.j) * 0.06, 1.1 + (c.i + c.j) * 0.06)));
+          op(L.tue, P(T, 2.0, 2.4));
+        }
+        op(S.ctxA, P(T, 2.6, 3.0));
+        op(S.none, P(T, 2.8, 3.2));
+        S.arcs.forEach((g, k) => {
+          const p = P(T, 3.0 + k * 0.16, 3.4 + k * 0.16, E.back);
+          op(g, P(T, 3.0 + k * 0.16, 3.2 + k * 0.16));
+          mv(g, 0, 10 * (1 - p));
+        });
+        op(S.arcL, P(T, 3.2, 3.6));
+        op(S.ctxB, P(T, 4.4, 4.8));
+        S.slots.forEach((s) => op(s.g, P(T, 4.4, 4.8)));
+        op(S.vec, P(T, 4.8, 5.2));
+        S.copies.forEach((g, k) => {
+          const a = 5.3 + k * 0.12;
+          const p = P(T, a, a + 0.5, E.io);
+          const x0 = 534, y0 = 336 + 62, x1 = SLOT(k) + 15, y1 = 336 + 165;
+          mv(g, x0 + (x1 - x0) * p, y0 + (y1 - y0) * p - 40 * Math.sin(Math.PI * p));
+          op(g, p > 0 && p < 1 ? 1 : 0);
+          op(S.slots[k].fill, P(T, a + 0.45, a + 0.6));
+          op(S.slots[k].edge, 1 - P(T, a + 0.45, a + 0.6));
+        });
+        op(S.same, P(T, 6.3, 6.7));
+        S.out.forEach((n, k) => ink(n, P(T, 6.9 + k * 0.1, 7.2 + k * 0.1, E.lin)));
+        op(S.outL, P(T, 7.5, 7.9));
+      },
+    },
+    right: [
+      {
+        table: {
+          head: ['', 'CRPS', '`M` (5%)', '`short` (57%)', '`medium` (22%)', '`long` (22%)'],
+          rows: [
+            { grp: 'Round 1 · `5.6M` · `8k` · raw' },
+            ['{{M4 · Encoder (no Crop)}}', '0.664', '0.863', '0.660', '**0.675**', '**0.663**'],
+            ['{{M15 · Causal Decoder}}', '**0.653**', '**0.830**', '**0.614**', '0.701', '0.717'],
+            { grp: '40M · `1× NVIDIA L4` · `1.45B` pts · Q-Path' },
+            { cells: ['{{!M34 · Encoder + Crop/Front}}', '**0.552**', '**0.839**', '**0.570**', '**0.531**', '**0.526**'], ours: true },
+            ['{{M35 · Causal Decoder (60k)}}', '0.596', '0.843', '0.589', '0.611', '0.599'],
+          ],
+          cls: 'sm',
+        },
+        at: 0.3,
+      },
+    ],
+  });
+}
+</script>
+<script>
+{
+  const { C, E, P, el, set, tx, op, mv, smooth, pen, ink } = D;
+  // The same 24 steps read at two step sizes.
+  const wave = Array.from({ length: 97 }, (_, i) => [40 + i * 7.2, 120 - 62 * Math.sin((2 * Math.PI * i) / 96 - Math.PI / 2) * -1]);
+  // Ruler of (ln seconds - 8) / 6.
+  const STEPS = [
+    ['4S', 4, true],
+    ['10S', 10, false],
+    ['1T', 60, true],
+    ['10min', 600, true],
+    ['1H', 3600, true],
+    ['1D', 86400, true],
+    ['1M', 2629746, true],
+  ];
+  const z = (s) => (Math.log(s) - 8) / 6;
+  const RX = (v) => 60 + ((v + 1.25) / 2.5) * 660;
+  const TOK = 8;
+
+  D.add({
+    id: '2-1',
+    step: 2,
+    num: '2.1',
+    title: '`Freq Embedding`',
+    sub: 'Continuous Step-Size Conditioning',
+    dur: 9,
+    visual: {
+      setup(svg) {
+        const S = {};
+        S.wave = pen(el('path', { d: smooth(wave), stroke: C.ink, 'stroke-width': 2.4, fill: 'none', 'stroke-linecap': 'round' }, svg));
+        S.dots = el('g', null, svg);
+        for (let i = 0; i < 24; i++) el('circle', { cx: 40 + i * 4 * 7.2 + 14.4, cy: 120 - 62 * Math.sin((2 * Math.PI * (i * 4 + 2)) / 96 - Math.PI / 2) * -1, r: 3.2, fill: C.ink }, S.dots);
+        S.capH = tx(svg, 400, 232, '24 steps = 1 day at 1H', { 'text-anchor': 'middle', 'font-size': 19, 'font-weight': 700, fill: C.indigo });
+        S.capM = tx(svg, 400, 232, '24 steps = 2 years at 1M', { 'text-anchor': 'middle', 'font-size': 19, 'font-weight': 700, fill: C.amberD });
+        // Log-seconds ruler.
+        S.ruler = el('g', null, svg);
+        el('line', { x1: 40, x2: 740, y1: 330, y2: 330, stroke: C.soft, 'stroke-width': 2 }, S.ruler);
+        S.ticks = {};
+        for (const [name, sec, seen] of STEPS) {
+          const x = RX(z(sec));
+          const g = el('g', null, S.ruler);
+          if (seen) el('circle', { cx: x, cy: 330, r: 6, fill: C.ink2 }, g);
+          else el('circle', { cx: x, cy: 330, r: 7, fill: '#fff', stroke: C.verm, 'stroke-width': 2.4, 'stroke-dasharray': '3 2.5' }, g);
+          tx(g, x, 360, name, { 'text-anchor': 'middle', 'font-size': 15, 'font-weight': 600, fill: seen ? C.ink2 : C.verm });
+          S.ticks[name] = { g, x };
+        }
+        tx(S.ruler, 740, 304, 'log(seconds per step)', { 'text-anchor': 'end', class: 'lbs' });
+        S.unseen = tx(svg, RX(z(10)), 304, 'unseen', { 'text-anchor': 'middle', fill: C.verm, 'font-size': 14, 'font-weight': 700 });
+        S.slide = el('circle', { cx: RX(z(4)), cy: 330, r: 10, fill: C.verm, opacity: 0 }, svg);
+        S.ringH = el('circle', { cx: S.ticks['1H'].x, cy: 330, r: 13, fill: 'none', stroke: C.indigo, 'stroke-width': 2.4 }, svg);
+        S.ringM = el('circle', { cx: S.ticks['1M'].x, cy: 330, r: 13, fill: 'none', stroke: C.amber, 'stroke-width': 2.4 }, svg);
+        // Scalar -> MLP(1 -> 32 -> d) -> added to every token.
+        S.mlp = el('g', null, svg);
+        el('circle', { cx: 60, cy: 520, r: 18, fill: C.vermL, stroke: C.verm, 'stroke-width': 2 }, S.mlp);
+        tx(S.mlp, 60, 525, 'Δt', { 'text-anchor': 'middle', 'font-size': 14, 'font-weight': 700, fill: C.vermD });
+        for (let k = 0; k < 8; k++) {
+          const y = 460 + k * 17;
+          el('line', { x1: 78, y1: 520, x2: 150, y2: y, stroke: C.soft, 'stroke-width': 1 }, S.mlp);
+          el('line', { x1: 150, y1: y, x2: 232, y2: 470 + k * 14, stroke: C.soft, 'stroke-width': 1 }, S.mlp);
+          el('circle', { cx: 150, cy: y, r: 4.5, fill: C.ink2 }, S.mlp);
+        }
+        tx(S.mlp, 150, 610, '32', { 'text-anchor': 'middle', class: 'lbs' });
+        S.vec = el('g', null, svg);
+        for (let k = 0; k < 8; k++) el('rect', { x: 226, y: 464 + k * 14, width: 16, height: 12, rx: 2, fill: [C.vermL, C.vermM, C.verm, C.vermM, '#fbd0c5', C.vermD, C.vermM, C.vermL][k] }, S.vec);
+        tx(S.vec, 234, 610, 'e_freq', { 'text-anchor': 'middle', class: 'lbs', fill: C.vermD, 'font-weight': 600 });
+        S.toks = [];
+        S.adds = [];
+        for (let t = 0; t < TOK; t++) {
+          const x = 320 + t * 56;
+          const g = el('g', null, svg);
+          for (let k = 0; k < 8; k++) el('rect', { x, y: 464 + k * 14, width: 16, height: 12, rx: 2, fill: [C.indigoL, C.indigoM, C.indigo, '#c7d2fe'][(k + t) % 4] }, g);
+          S.toks.push(g);
+          const a = el('g', { opacity: 0 }, svg);
+          for (let k = 0; k < 8; k++) el('rect', { x: x + 18, y: 464 + k * 14, width: 6, height: 12, rx: 1.5, fill: [C.vermL, C.vermM, C.verm, C.vermM, '#fbd0c5', C.vermD, C.vermM, C.vermL][k] }, a);
+          tx(a, x + 12, 456, '+', { 'text-anchor': 'middle', 'font-size': 16, 'font-weight': 700, fill: C.verm });
+          S.adds.push(a);
+        }
+        tx(svg, 320, 610, 'every token', { class: 'lbs' });
+        return S;
+      },
+      draw(T, S) {
+        ink(S.wave, P(T, 0, 1.3, E.io));
+        op(S.dots, P(T, 0.9, 1.4));
+        const sw = (t) => (Math.floor((t - 1.6) / 0.9) % 2 === 0 ? 1 : 0);
+        const showH = T < 1.6 ? 0 : T > 4.3 ? 1 : sw(T);
+        op(S.capH, P(T, 1.6, 1.9) * (T < 4.3 ? showH : 1));
+        op(S.capM, P(T, 1.6, 1.9) * (T < 4.3 ? 1 - showH : 1));
+        if (T > 4.3) {
+          set(S.capH, { x: 220 });
+          set(S.capM, { x: 580 });
+        } else {
+          set(S.capH, { x: 400 });
+          set(S.capM, { x: 400 });
+        }
+        op(S.ruler, P(T, 3.3, 3.9));
+        op(S.ringH, P(T, 4.0, 4.4));
+        op(S.ringM, P(T, 4.2, 4.6));
+        const g = P(T, 5.0, 6.0, E.io);
+        set(S.slide, { cx: (RX(z(4)) + (RX(z(60)) - RX(z(4))) * (0.5 - 0.5 * Math.cos(g * Math.PI * 2)) * 0.95).toFixed(1) });
+        op(S.slide, P(T, 4.9, 5.1) * (1 - P(T, 6.0, 6.3)));
+        op(S.unseen, P(T, 5.4, 5.8));
+        op(S.mlp, P(T, 6.2, 6.7));
+        op(S.vec, P(T, 6.6, 7.0));
+        S.toks.forEach((t, i) => op(t, P(T, 6.4 + i * 0.05, 6.7 + i * 0.05)));
+        S.adds.forEach((a, i) => {
+          const p = P(T, 7.1 + i * 0.09, 7.5 + i * 0.09, E.back);
+          op(a, p);
+          mv(a, -16 * (1 - p), 0);
+        });
+      },
+    },
+    right: [
+      { math: 'e_{\\text{freq}} = \\text{MLP}\\!\\left(\\frac{\\log(\\Delta t_{\\text{sec}}) - 8}{6}\\right) \\in \\mathbb{R}^{d_{\\text{model}}}, \\qquad x_t \\leftarrow x_t + e_{\\text{freq}}', at: 0.1 },
+      {
+        table: {
+          head: ['`M21` (+RoPE) → `M18` (+Freq) · `8k`', 'A → B', 'Δ'],
+          rows: [
+            ['CRPS', '0.641 → 0.638', '[[−0.5 %]]'],
+            { cells: ['`10min`', '0.578 → 0.518', '[[−10.3 %]]'], ours: true },
+            { cells: ['`10S`', '1.494 → 1.432', '[[−4.1 %]]'], ours: true },
+          ],
+        },
+        at: 0.4,
+      },
+      { say: 'Feeds a single continuous scalar $\\log(\\text{seconds per step})$ via a small MLP (`1 → 32 → d_model`) added to every token.', at: 3.4 },
+      { say: 'Continuous interpolation (`freq_interpolate`) generalizes zero-shot to unseen step sizes like `10S` (falling between `4S` and `1T`).', at: 5.2 },
+    ],
+  });
+}
+</script>
+<script>
+{
+  const { C, E, P, el, set, tx, op, mv, clamp } = D;
+  const CX = 220, CY = 262;
+  // Cycle, ring radius, ticks, label.
+  const RINGS = [
+    ['minute', 62, 12],
+    ['hour', 100, 24],
+    ['weekday', 138, 7],
+    ['day', 176, 31],
+    ['month', 214, 12],
+  ];
+  // Clock from Tue 31 Dec 2024 22:30 to Wed 1 Jan 2025 00:30.
+  const clock = (T) => {
+    const m = 22 * 60 + 30 + 120 * P(T, 1.0, 4.4, E.io);
+    const next = m >= 24 * 60;
+    const mm = m % (24 * 60);
+    return { min: mm % 60, hour: Math.floor(mm / 60), dow: next ? 2 : 1, dom: next ? 1 : 31, month: next ? 1 : 12, next, mm };
+  };
+  const phases = (c) => [c.min / 60, (c.hour + c.min / 60) / 24, c.dow / 7, (c.dom - 1) / 31, (c.month - 1) / 12];
+  const ang = (f) => -Math.PI / 2 + f * 2 * Math.PI;
+  const cell = (v) => {
+    const a = Math.abs(v);
+    const [r, g, b] = v < 0 ? [79, 70, 229] : [229, 72, 47];
+    return `rgb(${Math.round(255 - a * (255 - r))},${Math.round(255 - a * (255 - g))},${Math.round(255 - a * (255 - b))})`;
+  };
+
+  D.add({
+    id: '2-2',
+    step: 2,
+    num: '2.2',
+    title: '`Calendar Frequencies Embedding`',
+    sub: 'Clock & Season Phase',
+    dur: 9,
+    visual: {
+      setup(svg) {
+        const S = { dots: [], cells: [] };
+        S.rings = el('g', null, svg);
+        RINGS.forEach(([name, r, n], i) => {
+          el('circle', { cx: CX, cy: CY, r, fill: 'none', stroke: C.hair, 'stroke-width': 1.5 }, S.rings);
+          for (let k = 0; k < n; k++) {
+            const a = ang(k / n);
+            el('circle', { cx: CX + r * Math.cos(a), cy: CY + r * Math.sin(a), r: 1.6, fill: C.soft }, S.rings);
+          }
+          const la = (-3 * Math.PI) / 4;
+          tx(S.rings, CX + r * Math.cos(la) - 4, CY + r * Math.sin(la) - 6, name, { class: 'lbs', 'text-anchor': 'end', 'paint-order': 'stroke', stroke: '#fff', 'stroke-width': 4 });
+          S.dots.push(el('circle', { r: i === 1 ? 8 : 6.5, fill: i === 1 ? C.verm : C.ink2, stroke: '#fff', 'stroke-width': 2 }, svg));
+        });
+        S.day = tx(svg, CX, CY - 4, '', { 'text-anchor': 'middle', 'font-size': 14, fill: C.mute, 'font-weight': 600 });
+        S.time = tx(svg, CX, CY + 22, '', { 'text-anchor': 'middle', 'font-size': 24, fill: C.ink, 'font-weight': 700 });
+        // 23:00 and 00:00: neighbours on the circle, far apart on a line.
+        S.adj = el('g', null, svg);
+        const r = 100;
+        const p23 = ang(23 / 24), p0 = ang(0);
+        el('path', { d: `M${CX + (r + 14) * Math.cos(p23)} ${CY + (r + 14) * Math.sin(p23)}A${r + 14} ${r + 14} 0 0 1 ${CX + (r + 14) * Math.cos(p0)} ${CY + (r + 14) * Math.sin(p0)}`, fill: 'none', stroke: C.verm, 'stroke-width': 3, 'stroke-linecap': 'round' }, S.adj);
+        tx(S.adj, CX - 14, CY - r - 20, '1 h', { 'text-anchor': 'middle', fill: C.verm, 'font-size': 14, 'font-weight': 700 });
+        S.lin = el('g', null, svg);
+        el('line', { x1: 20, x2: 420, y1: 540, y2: 540, stroke: C.soft, 'stroke-width': 2 }, S.lin);
+        el('circle', { cx: 20, cy: 540, r: 6, fill: C.ink2 }, S.lin);
+        el('circle', { cx: 420, cy: 540, r: 6, fill: C.ink2 }, S.lin);
+        tx(S.lin, 20, 566, '00:00', { 'text-anchor': 'middle', class: 'lbs' });
+        tx(S.lin, 420, 566, '23:00', { 'text-anchor': 'middle', class: 'lbs' });
+        el('path', { d: 'M24 528C120 488 320 488 416 528', fill: 'none', stroke: C.faint, 'stroke-width': 1.6, 'stroke-dasharray': '4 4' }, S.lin);
+        tx(S.lin, 220, 494, '23 h on a line', { 'text-anchor': 'middle', class: 'lbs' });
+        // The 11 features of the patch, then Linear(11 -> d).
+        S.vec = el('g', null, svg);
+        for (let k = 0; k < 11; k++) {
+          const y = 50 + k * 21;
+          S.cells.push(el('rect', { x: 500, y, width: 34, height: 18, rx: 3, fill: C.wash, stroke: k === 10 ? C.ink2 : C.hair }, S.vec));
+        }
+        tx(S.vec, 517, 300, '11', { 'text-anchor': 'middle', 'font-size': 14, 'font-weight': 700, fill: C.ink });
+        el('path', { d: 'M542 165H580M574 159l6 6-6 6', stroke: C.faint, 'stroke-width': 1.6, fill: 'none' }, S.vec);
+        el('rect', { x: 584, y: 139, width: 96, height: 52, rx: 12, fill: C.ink }, S.vec);
+        tx(S.vec, 632, 170, 'Linear', { 'text-anchor': 'middle', fill: '#fff', 'font-size': 15, 'font-weight': 600 });
+        el('path', { d: 'M688 165H724V396M718 389l6 7 6-7', stroke: C.faint, 'stroke-width': 1.6, fill: 'none' }, S.vec);
+        // Tokens: 5 past patches, 3 future [MASK] tokens. The first one has a fake 1970 timestamp.
+        S.tok = [];
+        for (let k = 0; k < 8; k++) {
+          const x = 476 + k * 38, fut = k >= 5;
+          const g = el('g', null, svg);
+          el('rect', { x, y: 410, width: 30, height: 64, rx: 6, fill: fut ? C.amberL : C.indigoL, stroke: fut ? C.amber : C.indigoM }, g);
+          const strip = el('g', null, g);
+          for (let j = 0; j < 11; j++) el('rect', { x: x + 6, y: 484 + j * 7, width: 18, height: 5.5, rx: 1, fill: k === 0 ? C.hair : cell(Math.sin(j * 1.7 + k * 0.9)) }, strip);
+          S.tok.push({ g, strip });
+        }
+        tx(svg, 476, 584, 'past', { class: 'lbs', fill: C.indigo, 'font-weight': 600 });
+        tx(svg, 780, 584, 'future [MASK]', { class: 'lbs', fill: C.amberD, 'font-weight': 600, 'text-anchor': 'end' });
+        S.fake = el('g', null, svg);
+        el('path', { d: 'M478 412l26 60M504 412l-26 60', stroke: C.verm, 'stroke-width': 2 }, S.fake);
+        tx(S.fake, 491, 402, '1970', { 'text-anchor': 'middle', fill: C.verm, 'font-size': 12.5, 'font-weight': 700 });
+        return S;
+      },
+      draw(T, S) {
+        op(S.rings, P(T, 0, 0.8));
+        const c = clock(T);
+        const f = phases(c);
+        RINGS.forEach(([, r], i) => {
+          const a = ang(f[i]);
+          set(S.dots[i], { cx: (CX + r * Math.cos(a)).toFixed(1), cy: (CY + r * Math.sin(a)).toFixed(1) });
+          op(S.dots[i], P(T, 0.5 + i * 0.1, 0.9 + i * 0.1));
+        });
+        S.day.textContent = T < 0.6 ? '' : c.next ? 'Wed 1 Jan' : 'Tue 31 Dec';
+        S.time.textContent = T < 0.6 ? '' : `${String(c.hour).padStart(2, '0')}:${String(Math.floor(c.min)).padStart(2, '0')}`;
+        op(S.adj, P(T, 2.6, 3.0));
+        op(S.lin, P(T, 3.2, 3.7));
+        op(S.vec, P(T, 4.6, 5.0));
+        const feats = f.flatMap((x) => [Math.sin(2 * Math.PI * x), Math.cos(2 * Math.PI * x)]).concat([1]);
+        S.cells.forEach((n, k) => set(n, { fill: k === 10 ? C.ink2 : cell(feats[k]) }));
+        S.tok.forEach((t, k) => {
+          op(t.g, P(T, 5.2 + k * 0.06, 5.5 + k * 0.06));
+          const p = P(T, 5.8 + k * 0.14, 6.2 + k * 0.14, E.back);
+          op(t.strip, p);
+          mv(t.strip, 0, -14 * (1 - p));
+        });
+        op(S.fake, P(T, 7.4, 7.8));
+      },
+    },
+    right: [
+      { math: 'c_t = \\big[\\sin(2\\pi \\phi_k),\\, \\cos(2\\pi \\phi_k)\\big]_{k=1}^{5} \\oplus \\mathbb{1}_{\\text{valid}} \\in \\mathbb{R}^{11}, \\qquad x_t = e_{\\text{patch}}(t) + e_{\\text{freq}} + W_{\\text{cal}} c_t', cls: 'sm', at: 0.1 },
+      {
+        table: {
+          head: ['`M18` (+RoPE + Freq) → `M19` (+Calendar) · `8k`', 'A → B', 'Δ'],
+          rows: [
+            ['CRPS', '0.638 → 0.637', ''],
+            { cells: ['`10min`', '0.518 → 0.481', '[[−7.1 %]]'], ours: true },
+            { cells: ['`M`', '0.890 → 0.867', '[[−2.6 %]]'], ours: true },
+          ],
+        },
+        at: 0.4,
+      },
+      { say: 'Encodes 5 calendar cycles (`min, hour, dow, dom, month`) as `(sin, cos)` pairs + 1 validity bit (`11` features → `Linear(11 → d_model)`).', at: 1.0 },
+      { say: 'Masks fake placeholder timestamps (`1970-01-01`, `min_year = 1850`) + `25%` dropout; adds another `−7.1%` on `10min` (`M18 → M19`).', at: 7.4 },
+    ],
+  });
+}
+</script>
+<script>
+{
+  const { C, E, P, el, set, tx, op, mv, line, smooth, pen, ink, rng, gauss } = D;
+  const r = rng(21);
+  // 48 steps, patches of 16; a sharp peak sits on the border of patch 1 and patch 2 (step 16).
+  const N = 48, PS = 16, K = 7;
+  const v = Array.from({ length: N }, (_, t) => 0.35 * Math.sin(t / 5) + 0.08 * gauss(r) + 2.2 * Math.exp(-(((t - 15.6) / 1.5) ** 2)));
+  const conv = (w) => v.map((_, t) => w.reduce((a, c, j) => a + c * (v[Math.min(N - 1, Math.max(0, t + j - 3))] || 0), 0));
+  const smoothC = conv([1, 2, 3, 4, 3, 2, 1].map((x) => x / 16));
+  const slope = conv([-3, -2, -1, 0, 1, 2, 3].map((x) => x / 6));
+  const peak = conv([-1, -1, 1, 2, 1, -1, -1].map((x) => x / 2));
+  const X = (t) => 60 + t * 14.4;
+  const Y = (x) => 150 - x * 48;
+
+  D.add({
+    id: '2-3',
+    step: 2,
+    num: '2.3',
+    title: '`Conv1D` Stem',
+    sub: 'Pre-Patch Local Shape Extraction',
+    dur: 9,
+    visual: {
+      setup(svg) {
+        const S = {};
+        S.cuts = el('g', null, svg);
+        for (let p = 0; p <= N / PS; p++) el('line', { x1: X(p * PS - 0.5), x2: X(p * PS - 0.5), y1: 20, y2: 200, stroke: C.indigoM, 'stroke-width': 1.6, 'stroke-dasharray': '5 4' }, S.cuts);
+        // The series, drawn as one line per patch so the patches can split.
+        S.parts = [0, 1, 2].map((p) => {
+          const g = el('g', null, svg);
+          const pts = [];
+          for (let t = p * PS; t < p * PS + PS; t++) pts.push([X(t), Y(v[t])]);
+          S[`l${p}`] = pen(el('path', { d: smooth(pts), stroke: C.ink, 'stroke-width': 2.4, fill: 'none', 'stroke-linecap': 'round' }, g));
+          pts.forEach(([x, y]) => el('circle', { cx: x, cy: y, r: 2.6, fill: C.ink }, g));
+          return g;
+        });
+        S.half = el('g', null, svg);
+        tx(S.half, X(15.5), 222, 'peak cut in half', { 'text-anchor': 'middle', fill: C.verm, 'font-size': 15, 'font-weight': 700 });
+        // Kernel of 7 steps sweeping the raw series.
+        S.kern = el('rect', { x: X(0) - 7, y: 24, width: 7 * 14.4, height: 176, rx: 8, fill: C.vermL, stroke: C.verm, 'stroke-width': 1.6, opacity: 0 }, svg);
+        svg.insertBefore(S.kern, svg.firstChild);
+        S.kl = tx(svg, X(0), 16, 'k = 7', { 'text-anchor': 'middle', fill: C.verm, 'font-size': 13, 'font-weight': 700 });
+        // Output channels.
+        const rows = [
+          ['smooth', smoothC, 0.9],
+          ['slope', slope, 0.55],
+          ['peak', peak, 0.6],
+        ];
+        S.rows = rows.map(([name, s, k], i) => {
+          const y0 = 300 + i * 74;
+          const g = el('g', null, svg);
+          tx(g, 0, y0 + 4, name, { class: 'lb', fill: C.ink2, 'font-weight': 600 });
+          el('line', { x1: X(0), x2: X(N - 1), y1: y0, y2: y0, stroke: C.hair }, g);
+          const pts = s.map((x, t) => [X(t), y0 - x * 22 * k]);
+          const path = pen(el('path', { d: smooth(pts), stroke: C.verm, 'stroke-width': 2, fill: 'none' }, g));
+          return { g, path };
+        });
+        S.patchMLP = el('g', null, svg);
+        for (let p = 0; p < 3; p++) {
+          const x0 = X(p * PS - 0.5) + 6, x1 = X(p * PS + PS - 0.5) - 6;
+          el('rect', { x: x0, y: 250, width: x1 - x0, height: 250, rx: 10, fill: 'none', stroke: C.indigo, 'stroke-width': 1.6 }, S.patchMLP);
+          el('path', { d: `M${(x0 + x1) / 2} 506V540`, stroke: C.indigoM, 'stroke-width': 1.6 }, S.patchMLP);
+          el('rect', { x: (x0 + x1) / 2 - 50, y: 544, width: 100, height: 36, rx: 10, fill: C.indigo }, S.patchMLP);
+          tx(S.patchMLP, (x0 + x1) / 2, 567, 'patch MLP', { 'text-anchor': 'middle', fill: '#fff', 'font-size': 13.5, 'font-weight': 600 });
+        }
+        S.both = tx(svg, X(15.5), 612, 'both patches see the peak', { 'text-anchor': 'middle', fill: C.emer, 'font-size': 15, 'font-weight': 700 });
+        return S;
+      },
+      draw(T, S) {
+        op(S.cuts, P(T, 0.2, 0.7));
+        ink(S.l0, P(T, 0.1, 0.8, E.io));
+        ink(S.l1, P(T, 0.6, 1.3, E.io));
+        ink(S.l2, P(T, 1.1, 1.8, E.io));
+        const split = P(T, 2.0, 2.7, E.io) * (1 - P(T, 3.6, 4.2, E.io));
+        S.parts.forEach((g, p) => {
+          op(g, P(T, 0, 0.3));
+          mv(g, (p - 1) * 26 * split, 0);
+        });
+        op(S.half, P(T, 2.5, 2.9) * (1 - P(T, 3.6, 3.9)));
+        const sweep = P(T, 4.2, 7.0, E.lin);
+        const kx = X(0) - 7 + sweep * (X(N - 7) - X(0));
+        set(S.kern, { x: kx.toFixed(1) });
+        op(S.kern, P(T, 4.0, 4.3) * (1 - P(T, 7.0, 7.4)));
+        set(S.kl, { x: (kx + 50).toFixed(1) });
+        op(S.kl, P(T, 4.0, 4.3) * (1 - P(T, 7.0, 7.4)));
+        S.rows.forEach((row, i) => {
+          op(row.g, P(T, 4.0 + i * 0.1, 4.4 + i * 0.1));
+          ink(row.path, P(T, 4.2, 7.0, E.lin));
+        });
+        op(S.patchMLP, P(T, 7.4, 7.9));
+        op(S.both, P(T, 8.0, 8.4));
+      },
+    },
+    right: [
+      { math: '\\begin{gathered}\\text{Raw } (2, C) \\xrightarrow{\\text{Conv1d}(2 \\to 16,\\, k=7)\\,\\to\\,\\text{SiLU}\\,\\to\\,\\text{Conv1d}(16 \\to c,\\, k=1)} \\\\ \\text{Concat } (2+c, C) \\xrightarrow{\\text{Patch MLP}} (T, d)\\end{gathered}', at: 0.1 },
+      { say: 'Slides a `Conv1d (kernel=7)` over the raw series *before* patching to capture slopes and peaks straddling patch borders.', at: 4.2 },
+      { say: '`p=16` (`M37 → M38`): `+0.7%` CRPS overall, `−10.7%` on `10S`.', at: 7.6 },
+      { say: '`p=32` (`M21 → M22`): `−2.3%` CRPS.', at: 8.0 },
+    ],
+  });
+}
+</script>
+<script>
+{
+  const { C, E, P, el, set, tx, op, line, pen, ink, hatch } = D;
+  const X0 = 40, CW = 560, HWID = 140, RH = 26, GAP = 9;
+  const CUT = { 2: 420, 6: 96 }; // row -> kept context length L
+  const wt = (t) => (1 + t / 64) ** -0.5;
+  const WX = (t) => 40 + (t / 511) * 700, WY = (w) => 600 - w * 220;
+
+  D.add({
+    id: '2-4',
+    step: 2,
+    num: '2.4',
+    title: '`Crop 25%` + `Front Loss`',
+    sub: 'Fixing Short & Monthly Series',
+    dur: 8,
+    visual: {
+      setup(svg) {
+        const S = { rows: [], cuts: [] };
+        const nan = hatch(svg, 'nan25', C.soft);
+        for (let i = 0; i < 8; i++) {
+          const y = 10 + i * (RH + GAP);
+          const g = el('g', null, svg);
+          el('rect', { x: X0, y, width: CW, height: RH, rx: 4, fill: C.indigoL }, g);
+          el('rect', { x: X0 + CW + 3, y, width: HWID, height: RH, rx: 4, fill: C.amberL }, g);
+          S.rows.push(g);
+          if (CUT[i]) {
+            const xc = X0 + ((2048 - CUT[i]) / 2048) * CW;
+            const h = el('rect', { x: X0, y, width: 0, height: RH, rx: 4, fill: nan }, svg);
+            const blade = el('line', { x1: xc, x2: xc, y1: y - 6, y2: y + RH + 6, stroke: C.verm, 'stroke-width': 2.6, 'stroke-linecap': 'round' }, svg);
+            S.cuts.push({ h, blade, xc, i });
+          }
+        }
+        S.lab = el('g', null, svg);
+        tx(S.lab, X0, 300, 'context 2048', { class: 'lbs', fill: C.indigo, 'font-weight': 600 });
+        tx(S.lab, X0 + CW + 3, 300, 'H 512', { class: 'lbs', fill: C.amberD, 'font-weight': 600 });
+        S.pct = tx(svg, 760, 300, '25 % cropped', { 'text-anchor': 'end', fill: C.verm, 'font-size': 15, 'font-weight': 700 });
+        // Front-weighted horizon loss.
+        const defs = svg.querySelector('defs');
+        const gr = el('linearGradient', { id: 'g25', x1: 0, x2: 1, y1: 0, y2: 0 }, defs);
+        el('stop', { offset: 0, 'stop-color': C.amber, 'stop-opacity': 0.75 }, gr);
+        el('stop', { offset: 1, 'stop-color': C.amber, 'stop-opacity': 0.08 }, gr);
+        const pts = [];
+        for (let t = 0; t <= 511; t += 4) pts.push([WX(t), WY(wt(t))]);
+        pts.push([WX(511), WY(wt(511))]);
+        S.area = el('path', { d: line(pts) + `L${WX(511)} 600L${WX(0)} 600Z`, fill: 'url(#g25)', opacity: 0 }, svg);
+        S.curve = pen(el('path', { d: line(pts), stroke: C.amberD, 'stroke-width': 2.6, fill: 'none' }, svg));
+        el('line', { x1: 40, x2: 740, y1: 600, y2: 600, stroke: C.soft }, svg);
+        S.marks = [0, 64, 511].map((t) => {
+          const g = el('g', null, svg);
+          el('line', { x1: WX(t), x2: WX(t), y1: 600, y2: WY(wt(t)), stroke: C.amberD, 'stroke-width': 1.2, 'stroke-dasharray': '3 3' }, g);
+          el('circle', { cx: WX(t), cy: WY(wt(t)), r: 6, fill: '#fff', stroke: C.amberD, 'stroke-width': 2.4 }, g);
+          tx(g, WX(t) + (t === 511 ? -10 : 10), WY(wt(t)) - 12, wt(t).toFixed(2), { 'text-anchor': t === 511 ? 'end' : 'start', 'font-size': 16, 'font-weight': 700, fill: C.ink });
+          tx(g, WX(t), 622, t === 0 ? 't = 0' : String(t), { 'text-anchor': t === 511 ? 'end' : t === 0 ? 'start' : 'middle', class: 'lbs' });
+          return g;
+        });
+        return S;
+      },
+      draw(T, S) {
+        S.rows.forEach((g, i) => op(g, P(T, 0.1 + i * 0.08, 0.5 + i * 0.08)));
+        op(S.lab, P(T, 0.8, 1.2));
+        S.cuts.forEach((c, k) => {
+          const a = 1.4 + k * 0.8;
+          const drop = P(T, a, a + 0.35, E.back);
+          set(c.blade, { y1: (10 + c.i * (RH + GAP) - 6 - 30 * (1 - drop)).toFixed(1) });
+          op(c.blade, P(T, a - 0.1, a + 0.1));
+          set(c.h, { width: ((c.xc - X0) * P(T, a + 0.35, a + 0.8, E.io)).toFixed(1) });
+        });
+        op(S.pct, P(T, 3.0, 3.4));
+        ink(S.curve, P(T, 3.6, 5.0, E.io));
+        op(S.area, P(T, 4.4, 5.2));
+        S.marks.forEach((g, i) => op(g, P(T, 5.0 + i * 0.3, 5.4 + i * 0.3)));
+      },
+    },
+    right: [
+      { math: 'L_{\\text{ctx}} \\sim \\mathcal{U}(32, 2048) \\text{ (with prob } 0.25\\text{)}, \\qquad w(t) = \\left(1 + \\frac{t}{64}\\right)^{-0.5}', at: 0.1 },
+      {
+        table: {
+          head: ['`M30 → M37` · `5.3M` · `8k`', 'A → B', 'Δ'],
+          rows: [
+            ['Raw CRPS', '0.612 → 0.598', '[[−2.3 %]]'],
+            ['MASE', '0.899 → 0.883', ''],
+            { cells: ['`Monthly (M)`', '0.936 → 0.845', '[[−9.7 %]]'], ours: true },
+            ['`short`', '0.645 → 0.621', '[[−3.7 %]]'],
+            { cells: ['`M37` + Q-Path vs `PatchTST`', '**0.585** vs 0.587', ''], ours: true },
+          ],
+        },
+        at: 0.4,
+      },
+      { say: '`Crop 25%` randomly truncates training contexts down to `32..2048` steps, giving the Encoder Causal-style short-series exposure.', at: 1.6 },
+      { say: '`Front Loss` weights horizon step `t` by $(1 + t/64)^{-0.5}$ (`1.00` at `t=0` down to `0.33` at `t=511`) to sharpen near-term forecasts.', at: 3.8 },
+      { say: 'Cuts `Monthly` CRPS by `−9.7%`.', at: 5.8 },
+    ],
+  });
+}
+</script>
+<script>
+{
+  const { C, E, P, el, set, tx, op, mv, line, pen, ink } = D;
+  // H100-equivalent hours: L4 = 121 / 989 of an H100 (FP16 TFLOPS); M5 = M30 on L4 (25.44 min) vs M37 on M5 (110.55 min).
+  const L4H = 121 / 989, M5H = (25.44 / 110.55) * L4H;
+  // name, params (M), data (B observations), compute (H100-eq hours), GIFT-Eval CRPS, on the fit line
+  const OURS = [
+    ['M4', 5.6, 0.347, (18.0 / 60) * M5H, 0.664, false],
+    ['M21', 5.6, 0.347, (23.0 / 60) * M5H, 0.641, false],
+    ['M24', 5.6, 0.347, (50.2 / 60) * M5H, 0.601, false],
+    ['M30', 5.3, 0.347, (25.4 / 60) * L4H, 0.589, false],
+    ['M37', 5.3, 0.347, (25.4 / 60) * L4H, 0.585, true],
+    ['M40', 5.3, 0.347, (322.1 / 60) * M5H, 0.568, true],
+    ['M33', 39.5, 0.347, (444.3 / 60) * L4H, 0.574, false],
+    ['M34', 39.5, 1.45, (692.4 / 60) * L4H, 0.552, true],
+  ];
+  // name, CRPS, [compute, exact], [params, exact], [data, exact]
+  const LIT = [
+    ['Chronos-small', 0.663, [19.5, true], [46, true], [84, true]],
+    ['Moirai-s', 0.65, [30, false], [14, true], [27, true]],
+    ['Chronos-Bolt', 0.577, [35, false], [48, true], [100, true]],
+    ['Sundial', 0.559, [300, false], [128, true], [1000, true]],
+    ['TimesFM-2.5', 0.49, [400, false], [200, true], [400, false]],
+    ['Chronos-2', 0.485, [250, false], [120, true], [300, false]],
+    ['Timestral-5M', 0.479, [100, false], [5.2, true], [500, false]],
+  ];
+  // Power law above a floor of 0.40, fitted on the points of the line (least squares in log space).
+  const fit = (xs, ys) => {
+    const X = xs.map(Math.log10), Y = ys.map((y) => Math.log(y - 0.4));
+    const mx = X.reduce((a, b) => a + b) / X.length, my = Y.reduce((a, b) => a + b) / Y.length;
+    const s = X.reduce((a, x, i) => a + (x - mx) * (Y[i] - my), 0) / X.reduce((a, x) => a + (x - mx) ** 2, 0);
+    return (x) => 0.4 + Math.exp(my - s * mx + s * Math.log10(x));
+  };
+  const PANELS = [
+    {
+      title: 'Compute', axis: 'H100-eq GPU hours', col: 3, lit: 0, lo: 0.005, hi: 1900,
+      ticks: [[0.01, '0.01'], [0.1, '0.1'], [1, '1'], [10, '10'], [100, '100'], [1000, '1000']],
+      f: fit([0.0518, 0.151, 1.412], [0.585, 0.568, 0.552]), from: 0.05, knee: 1.412, to: 400, target: 300,
+      ours: { M40: [0, 22, 'middle', 'M40'], M34: [0, -16, 'middle', 'M34 · 0.552'] }, tl: [12, -6, 'start'],
+      off: { 'Chronos-small': [0, -14, 'middle'], 'Moirai-s': [12, 5, 'start'], 'Chronos-Bolt': [0, -14, 'middle'], Sundial: [0, -14, 'middle'], 'Timestral-5M': [-12, 5, 'end'], 'Chronos-2': [12, 22, 'start'], 'TimesFM-2.5': [12, 5, 'start'] },
+    },
+    {
+      title: 'Parameters', axis: 'Millions of parameters', col: 1, lit: 1, lo: 2.5, hi: 700,
+      ticks: [[3, '3'], [10, '10'], [30, '30'], [100, '100'], [300, '300']],
+      f: fit([5.3, 39.5], [0.585, 0.552]), from: 5.3, knee: 39.5, to: 200, target: 200,
+      ours: { M40: [12, 5, 'start', 'M40 (5M)'], M34: [-6, 26, 'middle', 'M34 (40M)'] }, tl: [12, -4, 'start'],
+      off: { 'Chronos-small': [12, 5, 'start'], 'Moirai-s': [12, 5, 'start'], 'Chronos-Bolt': [0, -14, 'middle'], Sundial: [0, -14, 'middle'], 'Timestral-5M': [12, 5, 'start'], 'Chronos-2': [-12, 5, 'end'], 'TimesFM-2.5': [12, 5, 'start'] },
+    },
+    {
+      title: 'Training data', axis: 'Billions of observations', col: 2, lit: 2, lo: 0.18, hi: 6500,
+      ticks: [[0.3, '0.3'], [1, '1'], [10, '10'], [100, '100'], [1000, '1000']],
+      f: fit([0.347, 1.45], [0.568, 0.552]), from: 0.347, knee: 1.45, to: 500, target: 226.1,
+      ours: { M40: [10, 18, 'start', 'M40'], M34: [10, -12, 'start', 'M34 (1.45B)'] }, tl: [-14, -18, 'end'],
+      off: { 'Chronos-small': [0, -14, 'middle'], 'Moirai-s': [-12, 5, 'end'], 'Chronos-Bolt': [0, -14, 'middle'], Sundial: [0, -14, 'middle'], 'Chronos-2': [-12, 5, 'end'], 'TimesFM-2.5': [12, 2, 'start'], 'Timestral-5M': [12, 16, 'start'] },
+    },
+  ];
+  const X0 = [92, 578, 1064], PW = 396, TOP = 72, BOT = 500;
+  const Y = (v) => TOP + ((0.71 - v) / 0.26) * (BOT - TOP);
+
+  D.add({
+    id: '3-1',
+    step: 3,
+    num: '3.1',
+    title: 'Scaling Params, Compute & Data',
+    layout: 'solo',
+    dur: 7,
+    visual: {
+      w: 1472,
+      h: 640,
+      setup(svg) {
+        const S = { axes: [], faded: [], hi: [], fits: [], ext: [], lit: [] };
+        const ylab = tx(svg, 0, 0, 'GIFT-Eval CRPS, lower is better', { 'font-size': 14, 'font-weight': 700, fill: C.ink, 'text-anchor': 'middle' });
+        set(ylab, { transform: `translate(22 ${(TOP + BOT) / 2}) rotate(-90)` });
+        PANELS.forEach((pn, k) => {
+          const x0 = X0[k];
+          const X = (v) => x0 + ((Math.log10(v) - Math.log10(pn.lo)) / (Math.log10(pn.hi) - Math.log10(pn.lo))) * PW;
+          pn.X = X;
+          const g = el('g', null, svg);
+          tx(g, x0, 40, pn.title, { 'font-size': 19, 'font-weight': 700, fill: C.ink });
+          [0.45, 0.5, 0.55, 0.6, 0.65, 0.7].forEach((v) => {
+            el('line', { x1: x0, x2: x0 + PW, y1: Y(v), y2: Y(v), stroke: C.hair }, g);
+            if (k === 0) tx(g, x0 - 10, Y(v) + 4, v.toFixed(2), { class: 'lbs', 'text-anchor': 'end' });
+          });
+          pn.ticks.forEach(([v, s]) => {
+            el('line', { x1: X(v), x2: X(v), y1: TOP, y2: BOT, stroke: '#eef1f5' }, g);
+            tx(g, X(v), BOT + 22, s, { class: 'lbs', 'text-anchor': 'middle' });
+          });
+          el('line', { x1: x0, x2: x0 + PW, y1: BOT, y2: BOT, stroke: C.soft }, g);
+          tx(g, x0 + PW / 2, BOT + 50, `${pn.axis} (log)`, { 'font-size': 13.5, fill: C.mute, 'text-anchor': 'middle' });
+          if (k === 2) {
+            el('line', { x1: X(226.1), x2: X(226.1), y1: TOP, y2: BOT, stroke: C.faint, 'stroke-dasharray': '2 4' }, g);
+            tx(g, X(226.1) + 6, TOP + 14, '226 B = all of GiftEvalPretrain', { class: 'lbs' });
+          }
+          S.axes.push(g);
+          // Fit, then its extrapolation.
+          const pts = (a, b) => {
+            const out = [];
+            for (let i = 0; i <= 60; i++) {
+              const v = 10 ** (Math.log10(a) + ((Math.log10(b) - Math.log10(a)) * i) / 60);
+              out.push([X(v), Y(pn.f(v))]);
+            }
+            return out;
+          };
+          S.fits.push(pen(el('path', { d: line(pts(pn.from, pn.knee)), stroke: C.verm, 'stroke-width': 3, fill: 'none', 'stroke-linecap': 'round' }, svg)));
+          const ex = el('g', null, svg);
+          el('path', { d: line(pts(pn.knee, pn.to)), stroke: C.verm, 'stroke-width': 2.4, fill: 'none', 'stroke-dasharray': '7 6' }, ex);
+          const ty = pn.f(pn.target);
+          el('circle', { cx: X(pn.target), cy: Y(ty), r: 7, fill: '#fff', stroke: C.verm, 'stroke-width': 2.6 }, ex);
+          tx(ex, X(pn.target) + pn.tl[0], Y(ty) + pn.tl[1], `~${ty.toFixed(2)}`, { 'text-anchor': pn.tl[2], 'font-size': 16, 'font-weight': 700, fill: C.verm, 'paint-order': 'stroke', stroke: '#fff', 'stroke-width': 4 });
+          S.ext.push(ex);
+          // Our runs.
+          OURS.forEach((o) => {
+            const [name, , , , crps, on] = o;
+            const x = X(o[pn.col]);
+            if (!on) {
+              S.faded.push(el('circle', { cx: x, cy: Y(crps), r: 5, fill: C.vermM, opacity: 0 }, svg));
+              return;
+            }
+            const gg = el('g', null, svg);
+            el('circle', { cx: x, cy: Y(crps), r: name === 'M34' ? 9 : 6.5, fill: C.verm, stroke: '#fff', 'stroke-width': 2 }, gg);
+            const lab = pn.ours[name];
+            if (lab) tx(gg, x + lab[0], Y(crps) + lab[1], lab[3], { 'text-anchor': lab[2], 'font-size': name === 'M34' ? 15 : 13.5, 'font-weight': 700, fill: C.vermD, 'paint-order': 'stroke', stroke: '#fff', 'stroke-width': 4 });
+            S.hi.push(gg);
+          });
+          // Published models: filled when the number is published, hollow when estimated.
+          LIT.forEach(([name, crps, ...info]) => {
+            const [v, exact] = info[pn.lit];
+            const gg = el('g', null, svg);
+            const x = X(v), y = Y(crps);
+            el('circle', { cx: x, cy: y, r: 6.5, fill: exact ? C.indigo : '#fff', stroke: exact ? '#fff' : C.indigo, 'stroke-width': exact ? 1.5 : 2.4 }, gg);
+            const [dx, dy, anchor] = pn.off[name];
+            tx(gg, x + dx, y + dy, name, { 'text-anchor': anchor, 'font-size': 13, fill: C.indigoD, 'paint-order': 'stroke', stroke: '#fff', 'stroke-width': 4 });
+            S.lit.push(gg);
+          });
+        });
+        // Legend.
+        S.leg = el('g', null, svg);
+        const items = [
+          ['dot', C.verm, 'Ours'],
+          ['dot', C.indigo, 'Literature'],
+          ['dot', C.ink2, 'Published value'],
+          ['ring', C.ink2, 'Estimated'],
+          ['dash', C.verm, 'Extrapolation'],
+        ];
+        let lx = 430;
+        items.forEach(([kind, col, label]) => {
+          if (kind === 'dot') el('circle', { cx: lx, cy: 612, r: 6.5, fill: col }, S.leg);
+          else if (kind === 'ring') el('circle', { cx: lx, cy: 612, r: 6, fill: '#fff', stroke: col, 'stroke-width': 2.2 }, S.leg);
+          else el('line', { x1: lx - 12, x2: lx + 12, y1: 612, y2: 612, stroke: col, 'stroke-width': 2.4, 'stroke-dasharray': '6 4' }, S.leg);
+          tx(S.leg, lx + 16, 617, label, { 'font-size': 14, fill: C.ink2 });
+          lx += 16 + label.length * 8 + 46;
+        });
+        return S;
+      },
+      draw(T, S) {
+        S.axes.forEach((g, k) => op(g, P(T, k * 0.12, 0.5 + k * 0.12)));
+        S.faded.forEach((n, i) => op(n, 0.7 * P(T, 0.6 + (i % 5) * 0.08, 0.9 + (i % 5) * 0.08)));
+        S.hi.forEach((g, i) => {
+          const p = P(T, 1.3 + (i % 3) * 0.15, 1.7 + (i % 3) * 0.15, E.back);
+          op(g, P(T, 1.3 + (i % 3) * 0.15, 1.5 + (i % 3) * 0.15));
+          mv(g, 0, 8 * (1 - p));
+        });
+        S.fits.forEach((n) => ink(n, P(T, 2.2, 3.2, E.io)));
+        S.ext.forEach((g) => op(g, P(T, 3.3, 4.0)));
+        S.lit.forEach((g, i) => op(g, P(T, 4.3 + (i % 7) * 0.12, 4.7 + (i % 7) * 0.12)));
+        op(S.leg, P(T, 5.4, 5.9));
+      },
+    },
+    right: [],
+  });
+}
+</script>
+<script>
+{
+  const { C, E, P, el, set, tx, op, mv, line, smooth, pen, ink, rng, gauss } = D;
+  const r = rng(29);
+  const ZQ = [-1.2816, -0.8416, -0.5244, -0.2533, 0, 0.2533, 0.5244, 0.8416, 1.2816];
+  const PICK = [0, 2, 4, 6, 8];
+  const base = (k) => 0.55 * Math.sin(k / 9) + 0.25 * Math.sin(k / 3.3);
+  // Scene 1: context x 20..200, first pass x 200..520 (512 steps), second pass x 520..650 (208 steps).
+  const Y1 = (v) => 150 - v * 70;
+  const ctx = Array.from({ length: 40 }, (_, i) => [20 + i * 4.6, Y1(base(i - 40) + 0.08 * gauss(r))]);
+  const F1 = (k) => 200 + k * 5; // 64 points for 512 steps
+  const S1 = (k) => 0.12 + k * 0.006;
+  const q1 = (i, k) => base(k) + ZQ[i] * S1(k);
+
+  D.add({
+    id: '3-2',
+    step: 3,
+    num: '3.2',
+    title: 'Inference Tricks',
+    sub: '`Q-Path K=5`, Sign-Flip Symmetrization, Non-Negativity Clamp',
+    dur: 9,
+    visual: {
+      setup(svg) {
+        const S = {};
+        // 1 · Q-Path.
+        tx(svg, 0, 16, '1 · Q-Path', { class: 'hd2' });
+        S.ctx = pen(el('path', { d: smooth(ctx), stroke: C.ink, 'stroke-width': 2, fill: 'none' }, svg));
+        const band = (lo, hi, x, k0, k1, color, o) => {
+          const top = [], bot = [];
+          for (let k = k0; k <= k1; k++) {
+            top.push([x(k), Y1(hi(k))]);
+            bot.push([x(k), Y1(lo(k))]);
+          }
+          return el('path', { d: line(top) + line(bot.reverse()).replace('M', 'L') + 'Z', fill: color, opacity: o }, svg);
+        };
+        S.fan1 = el('g', null, svg);
+        S.fan1.appendChild(band((k) => q1(0, k), (k) => q1(8, k), F1, 0, 64, C.indigo, 0.14));
+        S.fan1.appendChild(band((k) => q1(2, k), (k) => q1(6, k), F1, 0, 64, C.indigo, 0.18));
+        S.fan1.appendChild(el('path', { d: smooth(Array.from({ length: 65 }, (_, k) => [F1(k), Y1(q1(4, k))])), stroke: C.indigoD, 'stroke-width': 2, fill: 'none' }));
+        el('line', { x1: 520, x2: 520, y1: 40, y2: 250, stroke: C.soft, 'stroke-dasharray': '3 3' }, svg);
+        S.passL = el('g', null, svg);
+        tx(S.passL, 360, 252, 'pass 1 · 512 steps', { 'text-anchor': 'middle', class: 'lbs' });
+        tx(S.passL, 595, 252, 'pass 2', { 'text-anchor': 'middle', class: 'lbs' });
+        // Five quantile paths, each forecast again: 45 curves.
+        S.picks = el('g', null, svg);
+        PICK.forEach((i) => el('circle', { cx: F1(64), cy: Y1(q1(i, 64)), r: 5, fill: C.verm }, S.picks));
+        S.k5 = tx(S.picks, 512, 30, 'K = 5', { 'text-anchor': 'end', 'font-size': 15, 'font-weight': 700, fill: C.verm });
+        S.branches = [];
+        PICK.forEach((i, b) => {
+          const g = el('g', null, svg);
+          const start = q1(i, 64);
+          for (let j = 0; j < 9; j++) {
+            const pts = [];
+            for (let k = 0; k <= 26; k++) {
+              const v = start + (base(64 + k) - base(64)) * 0.8 + ZQ[j] * (0.05 + k * 0.006) + (b - 2) * 0.01 * k;
+              pts.push([520 + k * 5, Y1(v)]);
+            }
+            el('path', { d: smooth(pts), stroke: C.verm, 'stroke-width': 0.9, opacity: 0.55, fill: 'none' }, g);
+          }
+          S.branches.push(g);
+        });
+        S.pool = el('g', null, svg);
+        const pq = (z) => (k) => base(64 + k) * 0.8 + (base(64) * 0.2) + z * (0.3 + k * 0.004);
+        S.pool.appendChild(band(pq(-1.3), pq(1.3), (k) => 520 + k * 5, 0, 26, C.verm, 0.18));
+        S.n45 = tx(S.pool, 660, 150, '5 × 9 = 45', { 'font-size': 15, 'font-weight': 700, fill: C.verm });
+        tx(S.pool, 660, 170, '→ 9 quantiles', { class: 'lbs', fill: C.verm });
+        // 2 · Sign flip.
+        tx(svg, 0, 316, '2 · Sign flip', { class: 'hd2' });
+        S.flip = el('g', null, svg);
+        const mini = (x0, s, col) => {
+          const pts = Array.from({ length: 30 }, (_, i) => [x0 + i * 5, 400 - s * (0.6 * Math.sin(i / 4) + 0.2) * 40]);
+          el('path', { d: smooth(pts), stroke: col, 'stroke-width': 2, fill: 'none' }, S.flip);
+          const top = [], bot = [];
+          for (let i = 0; i < 14; i++) {
+            const c = 0.6 * Math.sin((29 + i) / 4) + 0.2;
+            top.push([x0 + 145 + i * 5, 400 - s * (c + 0.25 + 0.01 * i) * 40]);
+            bot.push([x0 + 145 + i * 5, 400 - s * (c - 0.25 - 0.01 * i) * 40]);
+          }
+          el('path', { d: line(top) + line(bot.reverse()).replace('M', 'L') + 'Z', fill: col, opacity: 0.18 }, S.flip);
+        };
+        mini(20, 1, C.indigo);
+        mini(300, -1, C.amberD);
+        tx(S.flip, 110, 470, 'x', { 'text-anchor': 'middle', 'font-size': 16, 'font-weight': 700, fill: C.indigo });
+        tx(S.flip, 390, 470, '−x', { 'text-anchor': 'middle', 'font-size': 16, 'font-weight': 700, fill: C.amberD });
+        el('path', { d: 'M250 400H286M279 394l7 6-7 6', stroke: C.faint, 'stroke-width': 1.6, fill: 'none' }, S.flip);
+        S.avg = el('g', null, svg);
+        el('path', { d: 'M528 400H580M573 394l7 6-7 6', stroke: C.faint, 'stroke-width': 1.6, fill: 'none' }, S.avg);
+        el('rect', { x: 590, y: 380, width: 120, height: 40, rx: 12, fill: C.ink }, S.avg);
+        tx(S.avg, 650, 405, 'average', { 'text-anchor': 'middle', fill: '#fff', 'font-size': 14, 'font-weight': 600 });
+        // 3 · Clamp.
+        tx(svg, 0, 516, '3 · Clamp ≥ 0', { class: 'hd2' });
+        const Z0 = 610;
+        const cpts = Array.from({ length: 40 }, (_, i) => [20 + i * 8, Z0 - (14 + 34 * Math.abs(Math.sin(i / 5)))]);
+        el('path', { d: smooth(cpts), stroke: C.ink, 'stroke-width': 2, fill: 'none' }, svg);
+        el('line', { x1: 20, x2: 740, y1: Z0, y2: Z0, stroke: C.ink2, 'stroke-width': 1.6 }, svg);
+        tx(svg, 746, Z0 + 5, '0', { class: 'lbs', fill: C.ink, 'font-weight': 600 });
+        const top = [], low = [], lowC = [];
+        for (let k = 0; k <= 50; k++) {
+          const m = 16 + 30 * Math.abs(Math.sin((40 + k * 0.6) / 5));
+          top.push([340 + k * 7.6, Z0 - m - 18 - k * 0.3]);
+          const lo = m - 26 - k * 0.5;
+          low.push([340 + k * 7.6, Z0 - lo]);
+          lowC.push([340 + k * 7.6, Z0 - Math.max(0, lo)]);
+        }
+        S.under = el('path', { d: line(top) + line([...low].reverse()).replace('M', 'L') + 'Z', fill: C.indigo, opacity: 0.16 }, svg);
+        S.neg = el('path', { d: line(low) + line([...lowC].reverse()).replace('M', 'L') + 'Z', fill: C.verm, opacity: 0 }, svg);
+        S.clamped = el('path', { d: line(top) + line([...lowC].reverse()).replace('M', 'L') + 'Z', fill: C.emer, opacity: 0 }, svg);
+        return S;
+      },
+      draw(T, S) {
+        ink(S.ctx, P(T, 0, 0.8, E.io));
+        op(S.fan1, P(T, 0.7, 1.3));
+        op(S.passL, P(T, 1.0, 1.4));
+        op(S.picks, P(T, 1.6, 2.0));
+        S.branches.forEach((g, b) => op(g, P(T, 2.1 + b * 0.18, 2.5 + b * 0.18) * (1 - 0.6 * P(T, 3.6, 4.2))));
+        op(S.pool, P(T, 3.6, 4.2));
+        op(S.flip, P(T, 4.6, 5.0));
+        op(S.avg, P(T, 5.3, 5.7));
+        op(S.under, 0.16 * P(T, 6.0, 6.4) * (1 - P(T, 7.4, 7.8)));
+        op(S.neg, 0.55 * P(T, 6.6, 7.0) * (1 - 0.45 * P(T, 7.4, 7.8)));
+        op(S.clamped, 0.22 * P(T, 7.4, 7.8));
+      },
+    },
+    right: [
+      { math: '\\hat{q}_k^{\\text{flip}}(x) = \\frac{1}{2}\\Big(\\hat{q}_k(x) - \\hat{q}_{1-k}(-x)\\Big), \\qquad \\hat{q}_k \\leftarrow \\max(\\hat{q}_k, 0) \\text{ if } \\min(x_{\\text{ctx}}) \\ge 0', at: 0.1 },
+      {
+        table: {
+          head: ['`M34` raw → `+ Q-Path (K=5) + flip + clamp`', 'A → B', 'Δ'],
+          rows: [
+            { cells: ['CRPS', '0.567 → **0.552**', '[[−2.7 %]]'], ours: true },
+            ['MASE', '0.826 → 0.809', '[[−2.0 %]]'],
+            ['`10S`', '1.214 → 1.138', '[[−6.3 %]]'],
+            ['`short`', '0.583 → 0.570', ''],
+            ['`medium`', '0.543 → 0.531', ''],
+            ['`long`', '0.548 → 0.526', '[[−4.0 %]]'],
+          ],
+          cls: 'sm',
+        },
+        at: 0.4,
+      },
+    ],
+  });
+}
+</script>
+<script>
+{
+  const { C, E, P, el, set, tx, op } = D;
+  // Every published model of the selection and our rows, ranked together by CRPS.
+  // model, params, CRPS, MASE, kind: pub, ours, raw (ours, other runs), base.
+  const ROWS = [
+    ['Chronos-3 Large', '', 0.4299, 0.637, 'pub'],
+    ['Chronos-3 Base', '', 0.4354, 0.644, 'pub'],
+    ['Timestral-209M', '209M', 0.446, 0.658, 'pub'],
+    ['TimesFM-3', '', 0.4557, 0.667, 'pub'],
+    ['Chronos-3 Tiny', '', 0.4606, 0.677, 'pub'],
+    ['Timestral-5M', '5M', 0.4789, 0.705, 'pub'],
+    ['Timer-S1', '', 0.4853, 0.693, 'pub'],
+    ['Chronos-2', '120M', 0.4854, 0.698, 'pub'],
+    ['TimesFM-2.5', '200M', 0.4903, 0.705, 'pub'],
+    ['Moirai-2', '', 0.5164, 0.728, 'pub'],
+    ['Toto-2.0-4m', '', 0.5242, 0.757, 'pub'],
+    ['Model 34 L4 + inference tricks', '39.5M', 0.5518, 0.809, 'ours'],
+    ['Sundial-base', '128M', 0.559, 0.75, 'pub'],
+    ['Model 34 L4', '39.5M', 0.566535, 0.826, 'raw'],
+    ['Model 40 · 5h20 Mac M5', '5.3M', 0.5683, 0.834, 'ours'],
+    ['Chronos-Bolt-small', '48M', 0.5767, 0.822, 'pub'],
+    ['PatchTST · per dataset', '', 0.587, 0.849, 'pub'],
+    ['Moirai-small', '14M', 0.6504, 0.946, 'pub'],
+    ['Chronos-small', '46M', 0.663, 0.892, 'pub'],
+    ['TimesFM v1', '200M', 0.6804, 1.077, 'pub'],
+    ['Model 1 · day-1 prototype', '5.6M', 0.7072, 1.019, 'raw'],
+    ['Seasonal Naive', '', 1.0, 1.0, 'base'],
+  ].sort((a, b) => a[2] - b[2]);
+  const W = 1180, BX = 380, BW = 660, RH = 27.4, Y0 = 30;
+  D.add({
+    id: '4-1',
+    step: 4,
+    num: '4.1',
+    title: 'Final GIFT-Eval Leaderboard',
+    sub: '97 Official Configurations',
+    layout: 'solo',
+    dur: 6,
+    visual: {
+      w: W,
+      h: 640,
+      setup(svg) {
+        const S = { rows: [] };
+        tx(svg, BX, 14, 'CRPS ↓', { class: 'lbs', 'font-weight': 600 });
+        tx(svg, W, 14, 'MASE ↓', { class: 'lbs', 'font-weight': 600, 'text-anchor': 'end' });
+        ROWS.forEach(([name, par, crps, mase, kind], i) => {
+          const y = Y0 + i * RH;
+          const g = el('g', null, svg);
+          const ours = kind === 'ours' || kind === 'raw';
+          const col = kind === 'ours' ? C.verm : kind === 'raw' ? C.vermM : kind === 'base' ? C.hair : C.soft;
+          if (kind === 'ours') el('rect', { x: -12, y: y - 3, width: W + 24, height: RH - 1, rx: 7, fill: C.vermL, opacity: 0.6 }, g);
+          tx(g, 22, y + 15, String(i + 1), { 'text-anchor': 'end', 'font-size': 13, fill: C.mute });
+          tx(g, 36, y + 15, name, { 'font-size': 14.5, fill: ours ? C.vermD : C.ink2, 'font-weight': ours ? 700 : 500 });
+          tx(g, BX - 16, y + 15, par, { 'text-anchor': 'end', 'font-size': 13, fill: C.mute });
+          const r = el('rect', { x: BX, y: y + 2, width: 0, height: 16, rx: 3, fill: col }, g);
+          const t = tx(g, 0, y + 15, crps.toFixed(3), { 'font-size': 14, 'font-weight': ours ? 700 : 500, fill: ours ? C.vermD : C.ink2 });
+          tx(g, W, y + 15, mase.toFixed(3), { 'text-anchor': 'end', 'font-size': 13.5, fill: C.mute });
+          S.rows.push({ g, r, t, w: crps * BW });
+        });
+        return S;
+      },
+      draw(T, S) {
+        S.rows.forEach((row, i) => {
+          op(row.g, P(T, 0.1 + i * 0.05, 0.4 + i * 0.05));
+          const p = P(T, 0.3 + i * 0.05, 1.1 + i * 0.05, E.quint);
+          set(row.r, { width: (row.w * p).toFixed(1) });
+          set(row.t, { x: (BX + row.w * p + 8).toFixed(1) });
+        });
+      },
+    },
+    right: [],
+  });
+}
+</script>
+<script>
+{
+  const { md } = D;
+  const G = {
+    data: `<svg viewBox="0 0 210 150"><rect x="0" y="58" width="210" height="26" rx="6" fill="#e2e8f0"/><rect class="gx" x="9" y="58" width="37" height="26" fill="url(#h42)" style="--w:37px"/><rect x="0" y="58" width="4" height="26" rx="2" fill="#4f46e5"/><text x="0" y="46" font-size="14" font-weight="700" fill="#4f46e5">0.6 % now</text><text x="9" y="108" font-size="14" font-weight="700" fill="#e5482f">4–22 % next</text><text x="210" y="130" font-size="12.5" fill="#64748b" text-anchor="end">of 226 B points</text><defs><pattern id="h42" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="#fde3dc"/><line x1="0" y1="0" x2="0" y2="6" stroke="#e5482f" stroke-width="2"/></pattern></defs></svg>`,
+    ideas: `<svg viewBox="0 0 210 150"><circle cx="34" cy="75" r="18" fill="#e0e7ff" stroke="#4f46e5" stroke-width="2"/><text x="34" y="80" font-size="13" font-weight="700" fill="#3730a3" text-anchor="middle">5M</text><path d="M60 75H98M91 69l7 6-7 6" stroke="#94a3b8" stroke-width="2" fill="none"/><circle class="gp" cx="152" cy="75" r="50" fill="#fde3dc" stroke="#e5482f" stroke-width="2"/><text x="152" y="81" font-size="17" font-weight="700" fill="#b9321d" text-anchor="middle">40M+</text></svg>`,
+    multi: `<svg viewBox="0 0 210 150"><g fill="none" stroke-width="2.2"><path d="M8 34c18-16 34 16 52 0s34-16 52 0" stroke="#4f46e5"/><path d="M8 78c18 12 34-14 52 0s34 14 52 0" stroke="#d97706"/><path d="M8 122c18-10 34 10 52 0s34-10 52 0" stroke="#059669"/></g><g class="gx2" stroke="#e5482f" stroke-width="1.6" fill="none"><path d="M122 34C144 50 144 62 122 78M122 78C144 94 144 106 122 122M120 34C160 64 160 92 120 122"/></g><text x="210" y="84" font-size="22" font-weight="700" fill="#e5482f" text-anchor="end">44 %</text></svg>`,
+    ctx: `<svg viewBox="0 0 210 150"><rect x="0" y="60" width="100" height="26" rx="6" fill="#e0e7ff"/><rect class="gx3" x="100" y="60" width="104" height="26" rx="6" fill="none" stroke="#4f46e5" stroke-width="2" stroke-dasharray="5 4"/><text x="0" y="48" font-size="14" font-weight="700" fill="#3730a3">2048</text><text x="204" y="48" font-size="14" font-weight="700" fill="#4f46e5" text-anchor="end">4096+</text></svg>`,
+  };
+  const card = (title, say, glyph) => `<div class="card"><h3>${md(title)}</h3><p class="say">${md(say)}</p>${G[glyph]}</div>`;
+  D.add({
+    id: '4-2',
+    step: 4,
+    num: '4.2',
+    title: 'What I Would Do With More Time',
+    sub: 'Next Steps',
+    layout: 'cards',
+    dur: 3,
+    right: [
+      {
+        html: card(
+          'Scale Data & Compute (`> 0.6%` Corpus)',
+          'Move beyond `0.6%` of `GiftEvalPretrain` (`1.45B → 10–50B` pts) and push training further (`>100k` steps, `100M+` params) — `M34` validation loss was still dropping at step `55k`.',
+          'data',
+        ),
+        at: 0.2,
+      },
+      {
+        html: card(
+          'Scale `Multi-Tokenizer (16+7)` & `Conv1D` to `40M+`',
+          'Promote our two strongest `5M` diagnostic ideas (`Conv1D`: `10S −10.7%`; `Multi-Tokenizer 16+7`: `covid_deaths/D −19%`, `solar/10min 9×` MAE drop) to `40M+` and ensemble with `M34`.',
+          'ideas',
+        ),
+        at: 0.5,
+      },
+      {
+        html: card(
+          'Add Multivariate Cross-Variate Attention',
+          'Everything here is channel-independent univariate, yet **multivariate configs represent `44%` of GIFT-Eval** — cross-variate attention (Chronos-2 / Moirai style) is a major untapped lever.',
+          'multi',
+        ),
+        at: 0.8,
+      },
+      {
+        html: card(
+          'Longer Context (`> 2048`)',
+          'Extend context beyond `2048` (`4096+` with RoPE scaling) at high compute to capture multi-day cycles in ultra-high-frequency series (`10S`, `5T`).',
+          'ctx',
+        ),
+        at: 1.1,
+      },
+    ],
+  });
+}
+</script>
+<script>
+{
+  D.start();
+}
+</script>
+</body>
+</html>
